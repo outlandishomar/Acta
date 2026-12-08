@@ -76,32 +76,51 @@ fun TaskActionSheet(
         mutableStateOf(plainNotesText.count { it == '\n' } >= 10)
     }
     
+    // Tasks Style: Minimal = original plain sheet (bgColor/bgPattern ignored), Expressive = tinted/patterned sheet
+    val expressive = com.outlandishomar.acta.data.isExpressiveTaskStyle
+    val swatch = rememberTaskSwatch(if (expressive) task.bgColor else null, baseSurface = TopBarBackground)
+    val sheetBgColor = if (swatch.isDefault) TopBarBackground else swatch.bg
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = TopBarBackground,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = TextPrimary) }
+        containerColor = sheetBgColor,
+        dragHandle = if (expressive) null else { { BottomSheetDefaults.DragHandle(color = TextPrimary) } }
     ) {
-        val isDarkBackground = ThemeState.isThemeDark || TopBarBackground.calculateLuminance() <= 0.5f
+        val isDarkBackground = swatch.isDark
+        val primaryText = swatch.textPrimary
+        val secondaryText = swatch.textSecondary
+        val disabledText = swatch.textDisabled
         val duplicateIconRes = if (isDarkBackground) {
             R.drawable.duplicatewhite
         } else {
             R.drawable.duplicateblack
         }
-        val sheetDividerColor = TextPrimary.copy(alpha = if (isDarkBackground) 0.14f else 0.12f)
+        val sheetDividerColor = primaryText.copy(alpha = if (isDarkBackground) 0.14f else 0.12f)
         val actionCardBg = if (isDarkBackground) {
-            lerp(TopBarBackground, Color.White, 0.07f)
+            if (expressive) Color.White.copy(alpha = if (swatch.isDefault) 0.07f else 0.11f) else lerp(TopBarBackground, Color.White, 0.07f)
         } else {
-            lerp(TopBarBackground, Color.Black, 0.06f)
+            if (expressive) Color.Black.copy(alpha = if (swatch.isDefault) 0.06f else 0.07f) else lerp(TopBarBackground, Color.Black, 0.06f)
         }
-        val actionContentColor = Blue500
+        val actionContentColor = if (swatch.isDefault) Blue500 else primaryText
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (!swatch.isDefault) Modifier.background(swatch.sheenBrush()) else Modifier)
+                .taskBackgroundPattern(if (expressive) task.bgPattern else null, swatch)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 4.dp)
         ) {
+            // Expressive draws the handle inside the tinted area; Minimal uses the sheet's own handle
+            if (expressive) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BottomSheetDefaults.DragHandle(color = primaryText)
+                }
+            }
             // Main Task Title row with optional time, notification bell, and repeat icon
             Row(
                 modifier = Modifier
@@ -117,7 +136,7 @@ fun TaskActionSheet(
                     if (TaskIcons.hasIcon(task.iconName)) {
                         TaskIcon(
                             iconName = task.iconName,
-                            tint = Blue500,
+                            tint = actionContentColor,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.width(10.dp))
@@ -126,7 +145,7 @@ fun TaskActionSheet(
                         text = task.title,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = primaryText,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -138,7 +157,7 @@ fun TaskActionSheet(
                         Text(
                             text = String.format("%d:%02d %s", displayHour, task.taskTimeMinute, amPm),
                             fontSize = 13.sp,
-                            color = TextSecondary.copy(alpha = 0.75f),
+                            color = secondaryText.copy(alpha = if (expressive) 0.8f else 0.75f),
                             fontWeight = FontWeight.Medium
                         )
                         val hasAnyAlert = task.alertEnabled ||
@@ -148,7 +167,7 @@ fun TaskActionSheet(
                             Icon(
                                 imageVector = Icons.Outlined.Notifications,
                                 contentDescription = "Alert enabled",
-                                tint = TextSecondary.copy(alpha = 0.75f),
+                                tint = secondaryText.copy(alpha = if (expressive) 0.8f else 0.75f),
                                 modifier = Modifier.size(15.dp)
                             )
                         }
@@ -160,7 +179,7 @@ fun TaskActionSheet(
                     Icon(
                         painter = painterResource(id = R.drawable.repeaticon),
                         contentDescription = "Recurring task",
-                        tint = TextSecondary.copy(alpha = 0.6f),
+                        tint = secondaryText.copy(alpha = if (expressive) 0.7f else 0.6f),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -176,7 +195,7 @@ fun TaskActionSheet(
                     Text(
                         text = formattedNotes,
                         fontSize = 15.sp,
-                        color = TextSecondary,
+                        color = secondaryText,
                         lineHeight = 22.sp,
                         maxLines = if (isNotesExpanded) Int.MAX_VALUE else 10,
                         overflow = TextOverflow.Ellipsis,
@@ -208,7 +227,7 @@ fun TaskActionSheet(
                                         modifier = Modifier
                                             .size(4.5.dp)
                                             .clip(CircleShape)
-                                            .background(TextSecondary)
+                                            .background(secondaryText)
                                     )
                                 }
                             }
@@ -238,13 +257,14 @@ fun TaskActionSheet(
                         ) {
                             SmallCheckCircle(
                                 checked = subTask.isCompleted,
+                                uncheckedBorderOverride = if (swatch.isDefault) null else secondaryText,
                                 onCheckedChange = { onToggleSubTask(subTask) }
                             )
                             Spacer(Modifier.width(12.dp))
                             Text(
                                 text = subTask.title,
                                 fontSize = 15.sp,
-                                color = if (subTask.isCompleted) TextDisabled else TextPrimary,
+                                color = if (subTask.isCompleted) disabledText else primaryText,
                                 textDecoration = if (subTask.isCompleted) TextDecoration.LineThrough else null,
                                 lineHeight = 20.sp,
                                 modifier = Modifier.weight(1f)

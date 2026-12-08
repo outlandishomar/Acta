@@ -199,13 +199,18 @@ fun UnscheduledChipItem(
         label = "unscheduledChipScale"
     )
 
+    // Tasks Style: Minimal = original neutral chip (bgColor/bgPattern ignored), Expressive = keepIT chip
+    val expressive = com.outlandishomar.acta.data.isExpressiveTaskStyle
+    val swatch = rememberTaskSwatch(if (expressive) task.bgColor else null, baseSurface = TopBarBackground)
+
     val textColor by animateColorAsState(
-        targetValue = if (task.isCompleted) TextDisabled else TextPrimary,
+        targetValue = if (task.isCompleted) swatch.textDisabled else swatch.textPrimary,
         animationSpec = tween(200),
         label = "unscheduledTextColor"
     )
 
     var titleLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val chipShape = RoundedCornerShape(if (expressive) 10.dp else 8.dp)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -216,9 +221,15 @@ fun UnscheduledChipItem(
                 scaleX = chipScale
                 scaleY = chipScale
             }
-            .clip(RoundedCornerShape(8.dp))
-            .background(AvatarGrey.copy(alpha = 0.7f))
-            .border(0.5.dp, Divider.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
+            .clip(chipShape)
+            .background(if (swatch.isDefault) AvatarGrey.copy(alpha = 0.7f) else swatch.bg)
+            .then(if (!swatch.isDefault) Modifier.background(swatch.sheenBrush()) else Modifier)
+            .taskBackgroundPattern(if (expressive) task.bgPattern else null, swatch)
+            .border(
+                width = if (expressive) 0.75.dp else 0.5.dp,
+                color = if (expressive) swatch.outline else Divider.copy(alpha = 0.15f),
+                shape = chipShape
+            )
             .dragAndDropSource {
                 detectTapGestures(
                     onTap = { currentOnClick() },
@@ -238,6 +249,7 @@ fun UnscheduledChipItem(
         // Small squircle checkbox with scaleIn & fadeIn checkmark
         SmallCheckCircle(
             checked = task.isCompleted,
+            uncheckedBorderOverride = if (swatch.isDefault) null else swatch.textSecondary,
             onCheckedChange = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onToggleComplete()
@@ -259,7 +271,7 @@ fun UnscheduledChipItem(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Subject,
                 contentDescription = "Notes",
-                tint = TextSecondary.copy(alpha = if (task.isCompleted) 0.4f else 0.7f),
+                tint = swatch.textSecondary.copy(alpha = if (task.isCompleted) 0.4f else if (expressive) 0.75f else 0.7f),
                 modifier = Modifier.size(12.dp)
             )
             Spacer(Modifier.width(4.dp))

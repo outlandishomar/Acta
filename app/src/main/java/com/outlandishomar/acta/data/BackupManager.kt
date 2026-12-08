@@ -30,7 +30,7 @@ class BackupManager(private val context: Context) {
 
     // SharedPreferences keys included in the backup, by file. Values are String or Boolean.
     private val themeStringKeys = listOf("custom_primary", "custom_secondary", "last_picked_hex", "saved_custom_themes")
-    private val appStringKeys = listOf("hide_mode_task_ids", "user_name", "user_birthday")
+    private val appStringKeys = listOf("hide_mode_task_ids", "user_name", "user_birthday", "tasks_style")
     private val appBooleanKeys = listOf("hide_all_tasks", "hide_regular_tasks", "hide_today_tasks", "hide_inbox_tasks")
 
     // ── Export ────────────────────────────────────────────────────────
@@ -175,6 +175,8 @@ class BackupManager(private val context: Context) {
         put("endDate", t.endDate ?: JSONObject.NULL)
         put("alertEnabled", t.alertEnabled)
         put("additionalAlerts", t.additionalAlerts)
+        put("bgColor", t.bgColor ?: JSONObject.NULL)
+        put("bgPattern", t.bgPattern ?: JSONObject.NULL)
     }
 
     private fun jsonToTask(j: JSONObject) = Task(
@@ -194,7 +196,9 @@ class BackupManager(private val context: Context) {
         repeatDays = j.optString("repeatDays", ""),
         endDate = j.opt("endDate")?.takeIf { it != JSONObject.NULL }?.toString()?.toLongOrNull(),
         alertEnabled = j.optBoolean("alertEnabled", false),
-        additionalAlerts = j.optString("additionalAlerts", "")
+        additionalAlerts = j.optString("additionalAlerts", ""),
+        bgColor = j.opt("bgColor")?.takeIf { it != JSONObject.NULL }?.toString()?.ifBlank { null },
+        bgPattern = j.opt("bgPattern")?.takeIf { it != JSONObject.NULL }?.toString()?.ifBlank { null }
     )
 
     private fun subTaskToJson(s: SubTask) = JSONObject().apply {

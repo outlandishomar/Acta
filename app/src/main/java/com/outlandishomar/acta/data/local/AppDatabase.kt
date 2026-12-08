@@ -13,7 +13,7 @@ import com.outlandishomar.acta.data.model.SubTaskCompletion
 import com.outlandishomar.acta.data.model.TaskException
 import com.outlandishomar.acta.data.model.TaskOrder
 
-@Database(entities = [Task::class, SubTask::class, TaskCompletion::class, SubTaskCompletion::class, TaskException::class, TaskOrder::class], version = 12, exportSchema = false)
+@Database(entities = [Task::class, SubTask::class, TaskCompletion::class, SubTaskCompletion::class, TaskException::class, TaskOrder::class], version = 13, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun taskDao(): TaskDao
@@ -68,6 +68,13 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE `tasks` ADD COLUMN `bgColor` TEXT DEFAULT NULL")
+                database.execSQL("ALTER TABLE `tasks` ADD COLUMN `bgPattern` TEXT DEFAULT NULL")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -75,7 +82,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "task_database"
                 )
-                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                 .fallbackToDestructiveMigration()
                 .build().also { INSTANCE = it }
             }

@@ -302,10 +302,47 @@ fun ThemeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Task Style Section (Minimal / Expressive)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Task Style",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = TextPrimary.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.22f))
+                ) {
+                    Text(
+                        text = "Beta",
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            com.outlandishomar.acta.ui.components.TaskStylePicker()
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            HorizontalDivider(color = Divider, thickness = 0.5.dp)
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             // Custom Color Tool & Interactive Palette Section
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -314,6 +351,21 @@ fun ThemeScreen(
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = TextPrimary.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.22f))
+                ) {
+                    Text(
+                        text = "Beta",
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(6.dp))

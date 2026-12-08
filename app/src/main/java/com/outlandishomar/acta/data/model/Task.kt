@@ -21,7 +21,9 @@ data class Task(
     val repeatDays: String = "",         // comma-separated day values for weekly (e.g. "1,5")
     val endDate: Long? = null,           // optional end date for repeating tasks (epoch millis)
     val alertEnabled: Boolean = false,   // true if notification alert is enabled for the primary task time
-    val additionalAlerts: String = ""    // delimited string format: hour:minute:isEnabled;hour:minute:isEnabled
+    val additionalAlerts: String = "",   // delimited string format: hour:minute:isEnabled;hour:minute:isEnabled
+    val bgColor: String? = null,         // keepIT palette key ("rose", "sky", etc.) or null for default card
+    val bgPattern: String? = null        // keepIT stencil name ("beach", "baking", etc.) or null for none
 )
 
 data class CustomAlert(

@@ -7,6 +7,16 @@ import androidx.compose.runtime.setValue
 import java.time.DayOfWeek
 import java.time.LocalDate
 
+/** How task rows/cards look across the app (Settings → Tasks Style). */
+enum class TaskStyle(val id: String, val displayName: String) {
+    MINIMAL("MINIMAL", "Minimal"),
+    EXPRESSIVE("EXPRESSIVE", "Expressive");
+
+    companion object {
+        fun fromId(id: String?): TaskStyle = entries.firstOrNull { it.id == id } ?: MINIMAL
+    }
+}
+
 object AppSettings {
     // Default to Monday
     var firstDayOfWeek by mutableStateOf(DayOfWeek.MONDAY)
@@ -31,6 +41,10 @@ object AppSettings {
 
     // Tasks created during hide mode (IDs stored as Set)
     var hideModeTaskIds by mutableStateOf<Set<Int>>(emptySet())
+
+    // Tasks Style: Minimal (flat rows) or Expressive (colored/patterned cards).
+    // Switching never touches task.bgColor / task.bgPattern, so Expressive choices come back intact.
+    var taskStyle by mutableStateOf(TaskStyle.MINIMAL)
 }
 
 fun shouldHideTask(task: com.outlandishomar.acta.data.model.Task, isInboxTask: Boolean, isTodayTask: Boolean = false): Boolean {
@@ -108,6 +122,8 @@ fun applyAppSettings(context: Context) {
     AppSettings.userName = prefs.getString("user_name", "") ?: ""
     AppSettings.userBirthday = prefs.getString("user_birthday", null)
         ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    AppSettings.taskStyle = TaskStyle.fromId(prefs.getString("tasks_style", null))
 }
 
 fun saveUserProfile(context: Context, name: String, birthday: LocalDate?) {
@@ -218,3 +234,15 @@ fun saveSecurityQuestion(context: Context, question: String, answer: String) {
     AppSettings.securityQuestion = question
     AppSettings.securityAnswer = answer
 }
+
+fun saveTaskStyle(context: Context, style: TaskStyle) {
+    context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        .edit()
+        .putString("tasks_style", style.id)
+        .apply()
+    AppSettings.taskStyle = style
+}
+
+/** True when tasks should show their keepIT colors/patterns. */
+val isExpressiveTaskStyle: Boolean
+    get() = AppSettings.taskStyle == TaskStyle.EXPRESSIVE

@@ -75,6 +75,9 @@ import com.outlandishomar.acta.ui.components.CustomTimePickerDialog
 import com.outlandishomar.acta.ui.components.HowOftenSection
 import com.outlandishomar.acta.ui.components.RichTextHelper
 import com.outlandishomar.acta.ui.components.StartEndDialog
+import com.outlandishomar.acta.ui.components.TaskBackgroundSection
+import com.outlandishomar.acta.ui.components.TaskBackgrounds
+import com.outlandishomar.acta.ui.components.TaskCardBackgroundDrawable
 import com.outlandishomar.acta.ui.components.TaskIconPickerDialog
 import com.outlandishomar.acta.ui.components.TaskIcons
 import com.outlandishomar.acta.ui.components.WhenSection
@@ -147,6 +150,10 @@ class QuickCaptureActivity : ComponentActivity() {
     private val repeatModeState = mutableStateOf("ONCE")
     private val repeatIntervalState = mutableStateOf(1)
     private val repeatDaysSetState = mutableStateOf<Set<Int>>(emptySet())
+
+    // Background color & pattern state
+    private val selectedBgColorState = mutableStateOf<String?>(null)
+    private val selectedBgPatternState = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -404,6 +411,26 @@ class QuickCaptureActivity : ComponentActivity() {
                             hasEndDate = hasEndDateState.value,
                             onDateClick = { showStartEndDialog = true }
                         )
+
+                        // Background picker is Expressive-only; in Minimal the state stays null,
+                        // so the window keeps the standard WidgetPalette surface.
+                        if (com.outlandishomar.acta.data.isExpressiveTaskStyle) {
+                            Spacer(Modifier.height(24.dp))
+
+                            TaskBackgroundSection(
+                                selectedColorKey = selectedBgColorState.value,
+                                selectedPatternName = selectedBgPatternState.value,
+                                onColorSelected = { pickedColor ->
+                                    selectedBgColorState.value = pickedColor
+                                    applyLiveBackgroundPreview()
+                                },
+                                onPatternSelected = { pickedPattern ->
+                                    selectedBgPatternState.value = pickedPattern
+                                    applyLiveBackgroundPreview()
+                                },
+                                baseSurface = White
+                            )
+                        }
                     }
                 }
 
@@ -866,6 +893,54 @@ class QuickCaptureActivity : ComponentActivity() {
         saveButton.setColorFilter(palette.accent)
     }
 
+    private fun applyLiveBackgroundPreview() {
+        val rootView = findViewById<View>(R.id.acta_quick_capture_root) ?: return
+        val bgKey = selectedBgColorState.value
+        val patternName = selectedBgPatternState.value
+        val lum = (0.299f * Color.red(palette.background) +
+            0.587f * Color.green(palette.background) +
+            0.114f * Color.blue(palette.background)) / 255f
+        val isDarkBg = lum <= 0.5f
+        val baseComposeColor = androidx.compose.ui.graphics.Color(palette.background)
+
+        if (bgKey == null && patternName == null) {
+            rootView.setBackgroundResource(R.drawable.acta_dialog_surface)
+            applyPalette(palette)
+            updateIconButtonVisual()
+            return
+        }
+
+        val swatch = TaskBackgrounds.swatch(bgKey, baseComposeColor, isDarkBg)
+        rootView.background = TaskCardBackgroundDrawable.fromSwatch(
+            context = this,
+            swatch = swatch,
+            patternName = patternName,
+            cornerRadiusDp = 22f,
+            strokeWidthDp = 0.75f
+        )
+
+        val textInt = if (swatch.isDefault) palette.text else if (swatch.isDark) Color.parseColor("#ECECEE") else Color.parseColor("#18181B")
+        val mutedInt = if (swatch.isDefault) palette.mutedText else if (swatch.isDark) Color.parseColor("#C4C4CE") else Color.parseColor("#4A4A55")
+        val hintInt = Color.argb(140, Color.red(mutedInt), Color.green(mutedInt), Color.blue(mutedInt))
+        val iconBtnColor = if (swatch.isDark) Color.argb(28, 255, 255, 255) else Color.argb(20, 0, 0, 0)
+
+        iconButton.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(10f).toFloat()
+            setColor(iconBtnColor)
+        }
+        titleInput.setTextColor(textInt)
+        titleInput.setHintTextColor(hintInt)
+        notesInput.setTextColor(mutedInt)
+        notesInput.setHintTextColor(hintInt)
+        advancedNotesText.setTextColor(mutedInt)
+        advancedNotesArrow.setColorFilter(mutedInt)
+        addSubtaskButton.setColorFilter(textInt)
+        advancedToggleText.setTextColor(textInt)
+        advancedToggleArrow.setColorFilter(textInt)
+        saveButton.setColorFilter(if (swatch.isDefault) palette.accent else textInt)
+    }
+
     private fun blendColor(c1: Int, c2: Int, ratio: Float): Int {
         val inv = 1f - ratio
         val r = (Color.red(c1) * inv + Color.red(c2) * ratio).toInt().coerceIn(0, 255)
@@ -938,7 +1013,9 @@ class QuickCaptureActivity : ComponentActivity() {
                         repeatDays = finalRepeatDays,
                         endDate = endMillis,
                         alertEnabled = alertEnabled,
-                        additionalAlerts = CustomAlert.serializeList(additionalAlerts)
+                        additionalAlerts = CustomAlert.serializeList(additionalAlerts),
+                        bgColor = selectedBgColorState.value,
+                        bgPattern = selectedBgPatternState.value
                     )
                     val taskId = taskDao.insert(newTask).toInt()
                     for (subTitle in subTaskTitles) {

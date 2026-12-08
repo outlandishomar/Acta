@@ -828,11 +828,11 @@ fun HomeScreen(
                             isHighlighted = true,
                             initialStartDate = selectedDate,
                             onDismiss = { showAddUnscheduledDialog = false },
-                            onAdd = { title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _ ->
+                            onAdd = { title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _, bgColor, bgPattern ->
                                 if (subTasksList.isEmpty()) {
-                                    viewModel.addTask(title, notes, true, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
+                                    viewModel.addTask(title, notes, true, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
                                 } else {
-                                    viewModel.addTaskWithSubTasks(title, notes, true, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
+                                    viewModel.addTaskWithSubTasks(title, notes, true, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
                                 }
                                 showAddUnscheduledDialog = false
                             }
@@ -903,9 +903,11 @@ fun HomeScreen(
             initialEndDate = task.endDate?.let { java.time.Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() },
             initialAlertEnabled = task.alertEnabled,
             initialAdditionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.parseList(task.additionalAlerts),
+            initialBgColor = task.bgColor,
+            initialBgPattern = task.bgPattern,
             onDismiss = { taskForEditDialog = null },
-            onAdd = { title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, editType ->
-                viewModel.updateTaskAndSubTasks(task, title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, editType)
+            onAdd = { title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, editType, bgColor, bgPattern ->
+                viewModel.updateTaskAndSubTasks(task, title, notes, subTasksList, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, editType, bgColor, bgPattern)
                 taskForEditDialog = null
             }
         )

@@ -133,6 +133,8 @@ fun AddTaskDialog(
     initialEndDate: LocalDate? = null,
     initialAlertEnabled: Boolean = false,
     initialAdditionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = emptyList(),
+    initialBgColor: String? = null,
+    initialBgPattern: String? = null,
     enableAdvanced: Boolean = true,
     onNavigateToPro: (() -> Unit)? = null,
     onDismiss: () -> Unit,
@@ -141,7 +143,9 @@ fun AddTaskDialog(
             repeatMode: String, repeatInterval: Int, repeatDays: String,
             startDate: LocalDate, endDate: LocalDate?, alertEnabled: Boolean,
             additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert>,
-            editType: EditType) -> Unit
+            editType: EditType,
+            bgColor: String?,
+            bgPattern: String?) -> Unit
 ) {
     var showEditRepeatingDialog by remember { mutableStateOf(false) }
     var isExpanded by remember { mutableStateOf(false) }
@@ -181,6 +185,8 @@ fun AddTaskDialog(
     var selectedIconName by remember { 
         mutableStateOf<String?>(initialIconName) 
     }
+    var selectedBgColor by remember { mutableStateOf(initialBgColor) }
+    var selectedBgPattern by remember { mutableStateOf(initialBgPattern) }
     var showIconPickerDialog by remember { mutableStateOf(false) }
     var showAdditionalAlertTimePicker by remember { mutableStateOf(false) }
     var showAdvancedNotesDialog by remember { mutableStateOf(false) }
@@ -276,10 +282,21 @@ fun AddTaskDialog(
             selectedTimeDate, if (hasEndDate) endDate else null,
             alertEnabled,
             additionalAlerts,
-            editType
+            editType,
+            selectedBgColor,
+            selectedBgPattern
         )
         onDismiss()
     }
+
+    // Tasks Style: Minimal = original plain sheet with no Background picker; selectedBgColor/Pattern still
+    // round-trip untouched through onAdd so Expressive choices are never wiped.
+    val expressive = com.outlandishomar.acta.data.isExpressiveTaskStyle
+    val previewSwatch = rememberTaskSwatch(if (expressive) selectedBgColor else null, baseSurface = TopBarBackground)
+    val showAdvancedToggle = enableAdvanced || expressive
+    val sheetContainerColor = if (previewSwatch.isDefault) TopBarBackground else previewSwatch.bg
+    val sheetPrimaryText = previewSwatch.textPrimary
+    val sheetSecondaryText = previewSwatch.textSecondary
 
     ModalBottomSheet(
         onDismissRequest = { 
@@ -287,8 +304,8 @@ fun AddTaskDialog(
             onDismiss() 
         },
             sheetState = sheetState,
-            containerColor = TopBarBackground,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = TextPrimary) }
+            containerColor = sheetContainerColor,
+            dragHandle = if (expressive) null else { { BottomSheetDefaults.DragHandle(color = TextPrimary) } }
         ) {
         BackHandler {
             if (isExpanded) {
@@ -300,7 +317,10 @@ fun AddTaskDialog(
         }
         
         BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (!previewSwatch.isDefault) Modifier.background(previewSwatch.sheenBrush()) else Modifier)
+                .taskBackgroundPattern(if (expressive) selectedBgPattern else null, previewSwatch)
         ) {
             val maxSheetHeight = this.maxHeight
             val targetMinHeight by animateDpAsState(
@@ -329,11 +349,21 @@ fun AddTaskDialog(
                         .weight(1f, fill = false)
                         .verticalScroll(scrollState)
                 ) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                    )
+                    if (expressive) {
+                        // Handle drawn inside the tinted/patterned area
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BottomSheetDefaults.DragHandle(color = sheetPrimaryText)
+                        }
+                    } else {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                        )
+                    }
                     // Main Task text field with Icon Picker '+' button on the left
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -342,11 +372,13 @@ fun AddTaskDialog(
                             .padding(bottom = 12.dp)
                     ) {
                         val hasChosenIcon = TaskIcons.hasIcon(selectedIconName)
-                        val isDarkSheet = ThemeState.isThemeDark || TopBarBackground.calculateLuminance() <= 0.5f
+                        val isDarkSheet = previewSwatch.isDark
                         val iconBtnBg = if (isDarkSheet) {
-                            androidx.compose.ui.graphics.lerp(TopBarBackground, Color.White, 0.08f)
+                            if (expressive) Color.White.copy(alpha = if (previewSwatch.isDefault) 0.08f else 0.12f)
+                            else androidx.compose.ui.graphics.lerp(TopBarBackground, Color.White, 0.08f)
                         } else {
-                            androidx.compose.ui.graphics.lerp(TopBarBackground, Color.Black, 0.06f)
+                            if (expressive) Color.Black.copy(alpha = if (previewSwatch.isDefault) 0.06f else 0.08f)
+                            else androidx.compose.ui.graphics.lerp(TopBarBackground, Color.Black, 0.06f)
                         }
                         Box(
                             modifier = Modifier
@@ -362,14 +394,14 @@ fun AddTaskDialog(
                             if (hasChosenIcon) {
                                 TaskIcon(
                                     iconName = selectedIconName,
-                                    tint = Blue500,
+                                    tint = if (previewSwatch.isDefault) Blue500 else sheetPrimaryText,
                                     modifier = Modifier.size(19.dp)
                                 )
                             } else {
                                 Icon(
                                     imageVector = Icons.Filled.Add,
                                     contentDescription = "Choose task icon",
-                                    tint = TextSecondary,
+                                    tint = sheetSecondaryText,
                                     modifier = Modifier.size(19.dp)
                                 )
                             }
@@ -382,13 +414,13 @@ fun AddTaskDialog(
                             onValueChange = { title = it },
                             textStyle = androidx.compose.ui.text.TextStyle(
                                 fontSize = 20.sp,
-                                color = TextPrimary,
+                                color = sheetPrimaryText,
                                 fontWeight = FontWeight.Medium,
                                 fontFamily = InterText,
                                 textDirection = androidx.compose.ui.text.style.TextDirection.Content,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Left
                             ),
-                            cursorBrush = androidx.compose.ui.graphics.SolidColor(Blue500),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (previewSwatch.isDefault) Blue500 else sheetPrimaryText),
                             modifier = Modifier
                                 .weight(1f)
                                 .focusRequester(focusRequester),
@@ -397,7 +429,7 @@ fun AddTaskDialog(
                                     if (title.isEmpty()) {
                                         Text(
                                             "What would you like to do?",
-                                            color = TextSecondary.copy(alpha = 0.5f),
+                                            color = sheetSecondaryText.copy(alpha = if (expressive) 0.55f else 0.5f),
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -434,13 +466,13 @@ fun AddTaskDialog(
                         visualTransformation = remember(displayNotesSpans) { RichVisualTransformation { displayNotesSpans } },
                         textStyle = androidx.compose.ui.text.TextStyle(
                             fontSize = 16.sp,
-                            color = TextSecondary,
+                            color = sheetSecondaryText,
                             fontWeight = FontWeight.Normal,
                             fontFamily = InterText,
                             textDirection = androidx.compose.ui.text.style.TextDirection.Content,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Left
                         ),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Blue500),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(if (previewSwatch.isDefault) Blue500 else sheetPrimaryText),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 6.dp),
@@ -449,7 +481,7 @@ fun AddTaskDialog(
                                 if (displayNotesText.isEmpty()) {
                                     Text(
                                         "notes",
-                                        color = TextSecondary.copy(alpha = 0.5f),
+                                        color = sheetSecondaryText.copy(alpha = if (expressive) 0.55f else 0.5f),
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Normal
                                     )
@@ -482,14 +514,14 @@ fun AddTaskDialog(
                                 text = "Advanced",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = TextSecondary,
+                                color = sheetSecondaryText,
                                 fontFamily = InterText
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                 contentDescription = "Advanced Notes",
-                                tint = TextSecondary,
+                                tint = sheetSecondaryText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -594,30 +626,31 @@ fun AddTaskDialog(
                         HorizontalDivider(color = Divider, thickness = 0.5.dp)
                     }
 
-                    // --- Expanded content: When? and How often? ---
-                    if (enableAdvanced) {
-                        AnimatedVisibility(
-                            visible = isExpanded,
-                            enter = expandVertically(
-                                animationSpec = spring(
-                                    dampingRatio = 0.85f,
-                                    stiffness = 300f
+                    // --- Expanded content: When?, How often?, and Background (Expressive only) ---
+                    // Minimal + Inbox (enableAdvanced == false) has nothing to expand, as before.
+                    AnimatedVisibility(
+                        visible = isExpanded && showAdvancedToggle,
+                        enter = expandVertically(
+                            animationSpec = spring(
+                                dampingRatio = 0.85f,
+                                stiffness = 300f
+                            )
+                        ) + fadeIn(animationSpec = tween(200)),
+                        exit = shrinkVertically(
+                            animationSpec = spring(
+                                dampingRatio = 0.85f,
+                                stiffness = 300f
+                            )
+                        ) + fadeOut(animationSpec = tween(200))
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            if (subTasks.isEmpty()) {
+                                HorizontalDivider(
+                                    color = if (expressive) sheetPrimaryText.copy(alpha = 0.14f) else Divider,
+                                    thickness = 0.5.dp
                                 )
-                            ) + fadeIn(animationSpec = tween(200)),
-                            exit = shrinkVertically(
-                                animationSpec = spring(
-                                    dampingRatio = 0.85f,
-                                    stiffness = 300f
-                                )
-                            ) + fadeOut(animationSpec = tween(200))
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                if (subTasks.isEmpty()) {
-                                    HorizontalDivider(
-                                        color = Divider,
-                                        thickness = 0.5.dp
-                                    )
-                                }
+                            }
+                            if (enableAdvanced) {
                                 Spacer(Modifier.height(16.dp))
                                 WhenSection(
                                     enabled = whenEnabled,
@@ -690,6 +723,20 @@ fun AddTaskDialog(
                                     hasEndDate = hasEndDate,
                                     onDateClick = { showStartEndDialog = true }
                                 )
+
+                                if (expressive) Spacer(Modifier.height(24.dp))
+                            } else {
+                                Spacer(Modifier.height(16.dp))
+                            }
+
+                            if (expressive) {
+                                TaskBackgroundSection(
+                                    selectedColorKey = selectedBgColor,
+                                    selectedPatternName = selectedBgPattern,
+                                    onColorSelected = { selectedBgColor = it },
+                                    onPatternSelected = { selectedBgPattern = it },
+                                    baseSurface = TopBarBackground
+                                )
                             }
                         }
                     }
@@ -718,43 +765,42 @@ fun AddTaskDialog(
                             Icon(
                                 imageVector = Icons.Filled.Add,
                                 contentDescription = "Add subtask",
-                                tint = TextPrimary,
+                                tint = sheetPrimaryText,
                                 modifier = Modifier.size(28.dp)
                             )
                         }
                     }
 
-                    // Center Advanced toggle button (permanently anchored between + and ✓)
-                    if (enableAdvanced) {
-                        Row(
+                    // Center Advanced toggle button. Expressive always shows it so Inbox tasks can pick a
+                    // Background; Minimal hides it in Inbox mode (enableAdvanced == false), as before.
+                    if (showAdvancedToggle) Row(
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 88.dp, minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { isExpanded = !isExpanded }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "Advanced",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = sheetPrimaryText,
+                            fontFamily = InterText,
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowUp,
+                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                            tint = sheetPrimaryText,
                             modifier = Modifier
-                                .defaultMinSize(minWidth = 88.dp, minHeight = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { isExpanded = !isExpanded }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "Advanced",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = TextPrimary,
-                                fontFamily = InterText,
-                                modifier = Modifier.padding(end = 4.dp)
-                            )
-                            Icon(
-                                imageVector = Icons.Filled.KeyboardArrowUp,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
-                                tint = TextPrimary,
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .rotate(arrowRotation)
-                            )
-                        }
+                                .size(20.dp)
+                                .rotate(arrowRotation)
+                        )
                     }
 
                     // Submit/Done Button
@@ -776,7 +822,7 @@ fun AddTaskDialog(
                         Icon(
                             imageVector = Icons.Filled.Check,
                             contentDescription = "Done",
-                            tint = Blue500,
+                            tint = if (previewSwatch.isDefault) Blue500 else sheetPrimaryText,
                             modifier = Modifier.size(28.dp)
                         )
                     }

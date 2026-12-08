@@ -169,6 +169,14 @@ private val usedLibraries = listOf(
         url = "https://fonts.google.com/specimen/Google+Sans+Flex",
         licenseName = "SIL Open Font License, Version 1.1",
         licenseUrl = "https://openfontlicense.org"
+    ),
+    UsedLibrary(
+        name = "keepIT Card Palette & Background Stencils",
+        version = "1.3",
+        dependency = "Richard Leopold / keepIT",
+        url = "https://github.com/richardleopold/keepIT",
+        licenseName = "MIT License",
+        licenseUrl = "https://opensource.org/licenses/MIT"
     )
 )
 

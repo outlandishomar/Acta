@@ -186,7 +186,9 @@ data class DayTasksState(
         startDate: LocalDate = _selectedDate.value,
         endDate: LocalDate? = null,
         alertEnabled: Boolean = false,
-        additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = emptyList()
+        additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = emptyList(),
+        bgColor: String? = null,
+        bgPattern: String? = null
     ) {
         val startMillis = startDate
             .atStartOfDay(ZoneId.systemDefault())
@@ -213,7 +215,9 @@ data class DayTasksState(
                 repeatDays = repeatDays,
                 endDate = endMillis,
                 alertEnabled = alertEnabled,
-                additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                bgColor = bgColor,
+                bgPattern = bgPattern
             )
             val taskId = repository.addTask(task).toInt()
             if (com.outlandishomar.acta.data.isAnyHideTaskModeActive()) {
@@ -241,7 +245,9 @@ data class DayTasksState(
         startDate: LocalDate = _selectedDate.value,
         endDate: LocalDate? = null,
         alertEnabled: Boolean = false,
-        additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = emptyList()
+        additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = emptyList(),
+        bgColor: String? = null,
+        bgPattern: String? = null
     ) {
         val startMillis = startDate
             .atStartOfDay(ZoneId.systemDefault())
@@ -268,7 +274,9 @@ data class DayTasksState(
                 repeatDays = repeatDays,
                 endDate = endMillis,
                 alertEnabled = alertEnabled,
-                additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                bgColor = bgColor,
+                bgPattern = bgPattern
             )
             val taskId = repository.addTaskWithSubTasks(
                 task,
@@ -285,18 +293,29 @@ data class DayTasksState(
         }
     }
 
-    fun addInboxTask(title: String, notes: String, subTaskTitles: List<String> = emptyList(), iconName: String? = null) {
+    fun addInboxTask(
+        title: String,
+        notes: String,
+        subTaskTitles: List<String> = emptyList(),
+        iconName: String? = null,
+        bgColor: String? = null,
+        bgPattern: String? = null
+    ) {
         viewModelScope.launch {
             val maxOrder = repository.getMaxOrderIndex()
+            val baseTask = Task(
+                title = title.trim(),
+                description = notes.trim(),
+                date = 0L,
+                iconName = iconName,
+                orderIndex = maxOrder + 1,
+                bgColor = bgColor,
+                bgPattern = bgPattern
+            )
             val taskId = if (subTaskTitles.isEmpty()) {
-                repository.addTask(
-                    Task(title = title.trim(), description = notes.trim(), date = 0L, iconName = iconName, orderIndex = maxOrder + 1)
-                ).toInt()
+                repository.addTask(baseTask).toInt()
             } else {
-                repository.addTaskWithSubTasks(
-                    Task(title = title.trim(), description = notes.trim(), date = 0L, iconName = iconName, orderIndex = maxOrder + 1),
-                    subTaskTitles
-                ).toInt()
+                repository.addTaskWithSubTasks(baseTask, subTaskTitles).toInt()
             }
             if (com.outlandishomar.acta.data.isAnyHideTaskModeActive()) {
                 com.outlandishomar.acta.data.registerHideModeTaskId(getApplication(), taskId)
@@ -454,7 +473,9 @@ data class DayTasksState(
         endDate: LocalDate? = null,
         alertEnabled: Boolean = task.alertEnabled,
         additionalAlerts: List<com.outlandishomar.acta.data.model.CustomAlert> = com.outlandishomar.acta.data.model.CustomAlert.parseList(task.additionalAlerts),
-        editType: EditType = EditType.ALL
+        editType: EditType = EditType.ALL,
+        newBgColor: String? = task.bgColor,
+        newBgPattern: String? = task.bgPattern
     ) = viewModelScope.launch {
         val originalTask = repository.getTaskById(task.id) ?: task
         val endMillis = endDate?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
@@ -479,7 +500,9 @@ data class DayTasksState(
                     repeatDays = "",
                     endDate = null,
                     alertEnabled = alertEnabled,
-                    additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                    additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                    bgColor = newBgColor,
+                    bgPattern = newBgPattern
                 )
                 val newTaskId = if (newSubTaskTitles.isEmpty()) {
                     repository.addTask(newTask).toInt()
@@ -509,7 +532,9 @@ data class DayTasksState(
                         repeatDays = repeatDays,
                         endDate = endMillis,
                         alertEnabled = alertEnabled,
-                        additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                        additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                        bgColor = newBgColor,
+                        bgPattern = newBgPattern
                     )
                     repository.updateTask(updatedTask)
                     updateSubTasksForTaskId(task.id, newSubTaskTitles)
@@ -539,7 +564,9 @@ data class DayTasksState(
                         repeatDays = repeatDays,
                         endDate = endMillis,
                         alertEnabled = alertEnabled,
-                        additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                        additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                        bgColor = newBgColor,
+                        bgPattern = newBgPattern
                     )
                     val newTaskId = if (newSubTaskTitles.isEmpty()) {
                         repository.addTask(newRepeatingTask).toInt()
@@ -567,7 +594,9 @@ data class DayTasksState(
                     repeatDays = repeatDays,
                     endDate = endMillis,
                     alertEnabled = alertEnabled,
-                    additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts)
+                    additionalAlerts = com.outlandishomar.acta.data.model.CustomAlert.serializeList(additionalAlerts),
+                    bgColor = newBgColor,
+                    bgPattern = newBgPattern
                 )
                 repository.updateTask(updatedTask)
                 updateSubTasksForTaskId(task.id, newSubTaskTitles)

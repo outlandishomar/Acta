@@ -20,6 +20,8 @@ import com.outlandishomar.acta.data.model.SubTaskCompletion
 import com.outlandishomar.acta.data.model.Task
 import com.outlandishomar.acta.data.model.TaskCompletion
 import com.outlandishomar.acta.ui.components.RichTextHelper
+import com.outlandishomar.acta.ui.components.TaskBackgrounds
+import com.outlandishomar.acta.ui.components.TaskCardBackgroundDrawable
 import com.outlandishomar.acta.ui.components.TaskIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -32,12 +34,17 @@ class TaskPeekActivity : Activity() {
     private var taskId: Int = -1
     private var dateMillis: Long = -1L
     private var currentTask: Task? = null
+    private var peekTextColor: Int = 0
+    private var peekMutedColor: Int = 0
+    private var hasCustomCardColor: Boolean = false
     private var subTasks: MutableList<SubTask> = mutableListOf()
     private lateinit var palette: WidgetPalette
     private lateinit var subTasksContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Load settings (Tasks Style) in case this window opens while the app process is cold
+        com.outlandishomar.acta.data.applyAppSettings(this)
         taskId = intent?.getIntExtra(EXTRA_TASK_ID, -1) ?: -1
         dateMillis = intent?.getLongExtra(EXTRA_DATE_MILLIS, -1L)?.takeIf { it > 0L }
             ?: LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -72,7 +79,39 @@ class TaskPeekActivity : Activity() {
         setContentView(R.layout.acta_task_peek)
 
         val root = findViewById<View>(R.id.acta_task_peek_root)
-        (root.background?.mutate() as? GradientDrawable)?.setColor(palette.background)
+        val task = currentTask!!
+        val lum = (0.299f * android.graphics.Color.red(palette.background) +
+            0.587f * android.graphics.Color.green(palette.background) +
+            0.114f * android.graphics.Color.blue(palette.background)) / 255f
+        val isDarkBg = lum <= 0.5f
+        // Tasks Style: Minimal ignores the task color/pattern (kept in DB) and uses the standard surface
+        val expressive = com.outlandishomar.acta.data.isExpressiveTaskStyle
+        val cardColor = if (expressive) task.bgColor else null
+        val cardPattern = if (expressive) task.bgPattern else null
+        val hasCustomBg = !cardColor.isNullOrBlank() || !cardPattern.isNullOrBlank()
+        val swatch = TaskBackgrounds.swatch(
+            cardColor,
+            androidx.compose.ui.graphics.Color(palette.background),
+            isDarkBg
+        )
+        if (hasCustomBg) {
+            root.background = TaskCardBackgroundDrawable.fromSwatch(
+                context = this,
+                swatch = swatch,
+                patternName = cardPattern,
+                cornerRadiusDp = 22f,
+                strokeWidthDp = 0.75f
+            )
+        } else {
+            (root.background?.mutate() as? GradientDrawable)?.setColor(palette.background)
+        }
+        hasCustomCardColor = !swatch.isDefault
+        peekTextColor = if (hasCustomCardColor) {
+            if (swatch.isDark) android.graphics.Color.parseColor("#ECECEE") else android.graphics.Color.parseColor("#18181B")
+        } else palette.text
+        peekMutedColor = if (hasCustomCardColor) {
+            if (swatch.isDark) android.graphics.Color.parseColor("#C4C4CE") else android.graphics.Color.parseColor("#4A4A55")
+        } else palette.faintNotesText
 
         val checkboxTarget = findViewById<View>(R.id.acta_task_peek_checkbox_target)
         val checkboxBox = findViewById<ImageView>(R.id.acta_task_peek_checkbox_box)
@@ -86,19 +125,18 @@ class TaskPeekActivity : Activity() {
         val openAppBtn = findViewById<Button>(R.id.acta_task_peek_open_app)
         val closeBtn = findViewById<ImageButton>(R.id.acta_task_peek_close)
 
-        val task = currentTask!!
-        checkboxBox.setColorFilter(palette.checkboxBorder)
+        checkboxBox.setColorFilter(if (!swatch.isDefault) peekMutedColor else palette.checkboxBorder)
 
         val iconOption = TaskIcons.getOptionByName(task.iconName)
         when {
             iconOption?.drawableRes != null -> {
                 taskIconView.setImageResource(iconOption.drawableRes)
-                taskIconView.setColorFilter(palette.text)
+                taskIconView.setColorFilter(peekTextColor)
                 taskIconView.visibility = View.VISIBLE
             }
             iconOption?.icon != null -> {
                 val sizePx = (18f * resources.displayMetrics.density).roundToInt().coerceAtLeast(24)
-                taskIconView.setImageBitmap(TaskIcons.renderImageVectorToBitmap(iconOption.icon, sizePx, palette.text))
+                taskIconView.setImageBitmap(TaskIcons.renderImageVectorToBitmap(iconOption.icon, sizePx, peekTextColor))
                 taskIconView.clearColorFilter()
                 taskIconView.visibility = View.VISIBLE
             }
@@ -108,19 +146,19 @@ class TaskPeekActivity : Activity() {
         }
 
         titleView.text = task.title
-        titleView.setTextColor(palette.text)
+        titleView.setTextColor(peekTextColor)
 
         if (task.taskTimeHour != null && task.taskTimeMinute != null) {
             val h = if (task.taskTimeHour % 12 == 0) 12 else task.taskTimeHour % 12
             val ap = if (task.taskTimeHour < 12) "AM" else "PM"
             timeView.text = String.format(Locale.US, "%d:%02d %s", h, task.taskTimeMinute, ap)
-            timeView.setTextColor(palette.faintNotesText)
+            timeView.setTextColor(peekMutedColor)
             timeView.visibility = View.VISIBLE
 
             val hasAlert = task.alertEnabled ||
                 com.outlandishomar.acta.data.model.CustomAlert.parseList(task.additionalAlerts).any { it.isEnabled }
             if (hasAlert) {
-                bellView.setColorFilter(palette.faintNotesText)
+                bellView.setColorFilter(peekMutedColor)
                 bellView.visibility = View.VISIBLE
             } else {
                 bellView.visibility = View.GONE
@@ -131,7 +169,7 @@ class TaskPeekActivity : Activity() {
         }
 
         if (task.repeatMode != "ONCE") {
-            repeatView.setColorFilter(palette.faintNotesText)
+            repeatView.setColorFilter(peekMutedColor)
             repeatView.visibility = View.VISIBLE
         } else {
             repeatView.visibility = View.GONE
@@ -140,7 +178,7 @@ class TaskPeekActivity : Activity() {
         val plainNotes = RichTextHelper.parseToRichSpans(task.description).first.trim()
         if (plainNotes.isNotEmpty()) {
             notesView.text = plainNotes
-            notesView.setTextColor(palette.faintNotesText)
+            notesView.setTextColor(peekMutedColor)
             notesView.visibility = View.VISIBLE
         } else {
             notesView.visibility = View.GONE
@@ -152,13 +190,13 @@ class TaskPeekActivity : Activity() {
             completeMainTask()
         }
 
-        openAppBtn.setTextColor(palette.mutedText)
+        openAppBtn.setTextColor(if (hasCustomCardColor) peekMutedColor else palette.mutedText)
         openAppBtn.setOnClickListener {
             startActivity(WidgetRenderer.appIntent(this, openTaskId = task.id))
             finish()
         }
 
-        closeBtn.setColorFilter(palette.accent)
+        closeBtn.setColorFilter(if (!swatch.isDefault) peekTextColor else palette.accent)
         closeBtn.setOnClickListener {
             finish()
         }
@@ -190,7 +228,7 @@ class TaskPeekActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(dp(24f), dp(34f))
                 scaleType = ImageView.ScaleType.FIT_XY
                 setImageResource(if (isLast) R.drawable.acta_widget_tree_last else R.drawable.acta_widget_tree_middle)
-                setColorFilter(palette.checkboxBorder)
+                setColorFilter(if (hasCustomCardColor) peekMutedColor else palette.checkboxBorder)
             }
 
             val boxFrame = FrameLayout(this).apply {
@@ -208,7 +246,7 @@ class TaskPeekActivity : Activity() {
                     setColorFilter(palette.accent)
                 } else {
                     setImageResource(R.drawable.acta_widget_subcheckbox_unchecked)
-                    setColorFilter(palette.checkboxBorder)
+                    setColorFilter(if (hasCustomCardColor) peekMutedColor else palette.checkboxBorder)
                 }
             }
             boxFrame.addView(boxImg)
@@ -239,10 +277,10 @@ class TaskPeekActivity : Activity() {
                 gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
                 textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                 if (sub.isCompleted) {
-                    setTextColor(palette.disabledText)
+                    setTextColor(if (hasCustomCardColor) peekMutedColor else palette.disabledText)
                     paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 } else {
-                    setTextColor(palette.text)
+                    setTextColor(peekTextColor)
                     paintFlags = paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 }
             }

@@ -678,9 +678,9 @@ fun MainScreen(openTaskId: Int = -1, onTaskOpened: () -> Unit = {}) {
             isHighlighted = false,
             initialStartDate = selectedDate,
             onDismiss = { showTaskAddDialog = false },
-            onAdd = { title, notes, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _ -> 
-                 if (subTasks.isEmpty()) viewModel.addTask(title, notes, false, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
-                 else viewModel.addTaskWithSubTasks(title, notes, false, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
+            onAdd = { title, notes, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _, bgColor, bgPattern -> 
+                 if (subTasks.isEmpty()) viewModel.addTask(title, notes, false, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
+                 else viewModel.addTaskWithSubTasks(title, notes, false, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
                  showTaskAddDialog = false
             }
         )
@@ -690,9 +690,9 @@ fun MainScreen(openTaskId: Int = -1, onTaskOpened: () -> Unit = {}) {
             isHighlighted = true,
             initialStartDate = selectedDate,
             onDismiss = { showTaskAddHighlightedDialog = false },
-            onAdd = { title, notes, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _ -> 
-                 if (subTasks.isEmpty()) viewModel.addTask(title, notes, true, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
-                 else viewModel.addTaskWithSubTasks(title, notes, true, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts)
+            onAdd = { title, notes, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, _, bgColor, bgPattern -> 
+                 if (subTasks.isEmpty()) viewModel.addTask(title, notes, true, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
+                 else viewModel.addTaskWithSubTasks(title, notes, true, subTasks, iconName, timeHour, timeMinute, repeatMode, repeatInterval, repeatDays, startDate, endDate, alertEnabled, additionalAlerts, bgColor, bgPattern)
                  showTaskAddHighlightedDialog = false
             }
         )
@@ -702,8 +702,8 @@ fun MainScreen(openTaskId: Int = -1, onTaskOpened: () -> Unit = {}) {
             isHighlighted = false,
             enableAdvanced = false,
             onDismiss = { showInboxAdd = false },
-            onAdd = { title, notes, subTasks, iconName, _, _, _, _, _, _, _, _, _, _ -> 
-                 viewModel.addInboxTask(title, notes, subTasks, iconName)
+            onAdd = { title, notes, subTasks, iconName, _, _, _, _, _, _, _, _, _, _, bgColor, bgPattern -> 
+                 viewModel.addInboxTask(title, notes, subTasks, iconName, bgColor, bgPattern)
                  showInboxAdd = false
             }
         )

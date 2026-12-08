@@ -222,7 +222,7 @@ fun SettingsScreen(
                 SettingsItem(
                     icon = if (isDark) R.drawable.moonwhite else R.drawable.sundark,
                     title = "Appearance",
-                    subtext = themeSubtext,
+                    subtext = "$themeSubtext • ${AppSettings.taskStyle.displayName}",
                     onClick = { onOpenSubPage(SettingsSubPage.THEME) }
                 )
 

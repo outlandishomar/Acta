@@ -34,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
@@ -110,11 +111,20 @@ private fun TaskItemContent(
         label = "cardScale"
     )
 
+    // Tasks Style: Minimal = original flat row (default swatch, bgColor/bgPattern ignored but kept in DB),
+    // Expressive = keepIT rounded card with color + pattern.
+    val expressive = com.outlandishomar.acta.data.isExpressiveTaskStyle
+    val swatch = rememberTaskSwatch(if (expressive) task.bgColor else null, baseSurface = containerColor)
+
     val textColor by animateColorAsState(
-        targetValue = if (task.isCompleted) TextDisabled else TextPrimary,
+        targetValue = if (task.isCompleted) swatch.textDisabled else swatch.textPrimary,
         animationSpec = tween(200),
         label = "taskTextColor"
     )
+    val secondaryColor = swatch.textSecondary
+    // Secondary-text alpha: original Minimal value vs Expressive value
+    fun secondaryAlpha(minimal: Float, expressiveAlpha: Float) = if (expressive) expressiveAlpha else minimal
+    val rowStartPadding = if (expressive) 15.dp else 16.dp
 
     val (plainNotesText, notesSpans) = remember(task.description) {
         RichTextHelper.parseToRichSpans(task.description)
@@ -141,17 +151,30 @@ private fun TaskItemContent(
     }
 
     Surface(
-        color = containerColor,
+        color = if (expressive) swatch.bg else containerColor,
+        shape = if (expressive) TaskCardShape else androidx.compose.ui.graphics.RectangleShape,
+        border = if (expressive) androidx.compose.foundation.BorderStroke(0.75.dp, swatch.outline) else null,
         modifier = modifier
             .fillMaxWidth()
+            .then(if (expressive) Modifier.padding(horizontal = 14.dp, vertical = 5.dp) else Modifier)
             .graphicsLayer {
                 alpha = cardAlpha
                 scaleX = cardScale
                 scaleY = cardScale
             }
+            .then(if (expressive) Modifier.clip(TaskCardShape) else Modifier)
             .appleClickable { onTaskClick(task) }
     ) {
-        Column {
+        Column(
+            modifier = if (expressive) {
+                Modifier
+                    .fillMaxWidth()
+                    .background(swatch.sheenBrush())
+                    .taskBackgroundPattern(task.bgPattern, swatch)
+            } else {
+                Modifier
+            }
+        ) {
             val hasNotes = plainNotesText.isNotBlank()
             Row(
                 verticalAlignment = if (hasNotes) Alignment.Top else Alignment.CenterVertically,
@@ -160,12 +183,13 @@ private fun TaskItemContent(
                     .onSizeChanged { size ->
                         mainRowHeightPx = size.height.toFloat()
                     }
-                    .padding(horizontal = 16.dp, vertical = 15.dp)
+                    .padding(horizontal = rowStartPadding, vertical = if (expressive) 14.dp else 15.dp)
             ) {
-                // Blue checkbox circle aligned to top to look neat with multiline notes
+                // Checkbox aligned to top to look neat with multiline notes
                 Box(modifier = if (hasNotes) Modifier.padding(top = 2.dp) else Modifier) {
                     CheckCircle(
                         checked = task.isCompleted,
+                        uncheckedBorderOverride = if (swatch.isDefault) null else secondaryColor,
                         onCheckedChange = { 
                             haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                             onToggleComplete(task) 
@@ -226,7 +250,7 @@ private fun TaskItemContent(
                             Text(
                                 text = String.format("%d:%02d %s", displayHour, task.taskTimeMinute, amPm),
                                 fontSize = 12.sp,
-                                color = TextSecondary.copy(alpha = 0.7f),
+                                color = secondaryColor.copy(alpha = secondaryAlpha(0.7f, 0.8f)),
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
                             )
                             val hasAnyAlert = task.alertEnabled || com.outlandishomar.acta.data.model.CustomAlert.parseList(task.additionalAlerts).any { it.isEnabled }
@@ -235,7 +259,7 @@ private fun TaskItemContent(
                                 Icon(
                                     imageVector = Icons.Outlined.Notifications,
                                     contentDescription = "Alert enabled",
-                                    tint = TextSecondary.copy(alpha = 0.7f),
+                                    tint = secondaryColor.copy(alpha = secondaryAlpha(0.7f, 0.8f)),
                                     modifier = Modifier.size(14.dp)
                                 )
                             }
@@ -247,14 +271,14 @@ private fun TaskItemContent(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Subject,
                                 contentDescription = "Notes",
-                                tint = TextSecondary.copy(alpha = 0.6f),
+                                tint = secondaryColor.copy(alpha = secondaryAlpha(0.6f, 0.72f)),
                                 modifier = Modifier.size(16.dp)
                             )
                         } else {
                             Text(
                                 text = formattedNotes,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary.copy(alpha = 0.6f),
+                                color = secondaryColor.copy(alpha = secondaryAlpha(0.6f, 0.78f)),
                                 fontSize = 14.sp,
                                 maxLines = 4,
                                 onTextLayout = { textLayoutResult ->
@@ -272,7 +296,7 @@ private fun TaskItemContent(
                     Icon(
                         painter = painterResource(id = R.drawable.repeaticon),
                         contentDescription = "Recurring task",
-                        tint = TextSecondary.copy(alpha = 0.5f),
+                        tint = secondaryColor.copy(alpha = secondaryAlpha(0.5f, 0.65f)),
                         modifier = Modifier
                             .size(16.dp)
                             .padding(top = if (hasNotes) 2.dp else 0.dp)
@@ -294,7 +318,7 @@ private fun TaskItemContent(
                             imageVector = Icons.Filled.KeyboardArrowDown,
                             contentDescription = "Expand/Collapse",
                             modifier = Modifier.rotate(rotation),
-                            tint = TextSecondary
+                            tint = secondaryColor
                         )
                     }
                 }
@@ -307,11 +331,16 @@ private fun TaskItemContent(
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {
-                    val isDark = ThemeState.isThemeDark
-                    val connectorColor = if (isDark) TextSecondary else TextPrimary
+                    val connectorColor = if (swatch.isDefault) {
+                        if (ThemeState.isThemeDark) TextSecondary else TextPrimary
+                    } else {
+                        secondaryColor
+                    }
                     Column(
-                        modifier = Modifier.drawBehind {
-                            val lineX = 16.dp.toPx() + 12.dp.toPx()
+                        modifier = Modifier
+                            .padding(bottom = if (expressive) 8.dp else 0.dp)
+                            .drawBehind {
+                                val lineX = rowStartPadding.toPx() + 12.dp.toPx()
                             val thresholdPx = 40.dp.toPx()
                             val defaultStartPx = -16.dp.toPx()
                             val lineStartY = if (mainRowHeightPx > thresholdPx) -(mainRowHeightPx - thresholdPx) else defaultStartPx
@@ -353,6 +382,8 @@ private fun TaskItemContent(
                             SubTaskRow(
                                 subTask = subTask,
                                 isLast = index == subTasks.lastIndex,
+                                swatch = swatch,
+                                horizontalPadding = rowStartPadding,
                                 onToggle = { onToggleSubTask(subTask) },
                                 modifier = Modifier.onGloballyPositioned { coordinates ->
                                     val yInParent = coordinates.positionInParent().y
@@ -374,11 +405,13 @@ private fun TaskItemContent(
 private fun SubTaskRow(
     subTask: SubTask,
     isLast: Boolean,
+    swatch: TaskColorSwatch,
+    horizontalPadding: androidx.compose.ui.unit.Dp,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val textColor by animateColorAsState(
-        targetValue = if (subTask.isCompleted) TextDisabled else TextPrimary,
+        targetValue = if (subTask.isCompleted) swatch.textDisabled else swatch.textPrimary,
         animationSpec = tween(200),
         label = "subTextColor"
     )
@@ -396,7 +429,7 @@ private fun SubTaskRow(
         verticalAlignment = Alignment.Top,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+            .padding(start = horizontalPadding, end = horizontalPadding, top = 4.dp, bottom = 4.dp)
             .heightIn(min = 36.dp)
     ) {
         // Space reserved for the horizontal branch connector (now drawn by parent)
@@ -406,6 +439,7 @@ private fun SubTaskRow(
         Box(modifier = Modifier.padding(top = 2.dp)) {
             SmallCheckCircle(
                 checked = subTask.isCompleted,
+                uncheckedBorderOverride = if (swatch.isDefault) null else swatch.textSecondary,
                 onCheckedChange = {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     onToggle()
@@ -456,10 +490,11 @@ private fun SubTaskRow(
 @Composable
 fun SmallCheckCircle(
     checked: Boolean,
-    onCheckedChange: () -> Unit
+    onCheckedChange: () -> Unit,
+    uncheckedBorderOverride: Color? = null
 ) {
     val isDark = ThemeState.isThemeDark
-    val uncheckedBorder = if (isDark) TextSecondary else TextPrimary
+    val uncheckedBorder = uncheckedBorderOverride ?: if (isDark) TextSecondary else TextPrimary
 
     val borderColor by animateColorAsState(
         targetValue = if (checked) Blue500 else uncheckedBorder,
@@ -500,10 +535,11 @@ fun SmallCheckCircle(
 @Composable
 private fun CheckCircle(
     checked: Boolean,
-    onCheckedChange: () -> Unit
+    onCheckedChange: () -> Unit,
+    uncheckedBorderOverride: Color? = null
 ) {
     val isDark = ThemeState.isThemeDark
-    val uncheckedBorder = if (isDark) TextSecondary else TextPrimary
+    val uncheckedBorder = uncheckedBorderOverride ?: if (isDark) TextSecondary else TextPrimary
 
     val borderColor by animateColorAsState(
         targetValue = if (checked) Blue500 else uncheckedBorder,
