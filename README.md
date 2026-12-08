@@ -1,8 +1,9 @@
 <div align="center">
 
-  <img width="160" alt="Acta Logo" src="https://github.com/user-attachments/assets/df2595d4-6065-4eba-b4dc-c6b7be2ddfd7" />
+  <img width="160" height="160" alt="newappicon" src="https://github.com/user-attachments/assets/4921bd0c-daa6-4700-a351-ebbc24749f24" />
 
-  <h1>Acta</h1>
+  <h1>Acta</h1>![Uploading newappicon.png…]()
+
 
   <p><strong>A minimalist, offline, and privacy-focused task manager for Android.</strong></p>
 
