@@ -54,7 +54,13 @@ fun ProfileScreen(onBackClick: () -> Unit) {
                 TopAppBar(
                     title = {
                         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text("Profile", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Profile",
+                                color = TextPrimary,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = GoogleSansFlexHeader
+                            )
                         }
                     },
                     navigationIcon = {

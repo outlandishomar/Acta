@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.outlandishomar.acta.R
 import com.outlandishomar.acta.ui.theme.Blue500
 import com.outlandishomar.acta.ui.theme.Divider
+import com.outlandishomar.acta.ui.theme.GoogleSansFlexHeader
 import com.outlandishomar.acta.ui.theme.TextPrimary
 import com.outlandishomar.acta.ui.theme.TextSecondary
 import com.outlandishomar.acta.ui.theme.ThemeState
@@ -168,6 +169,14 @@ private val usedLibraries = listOf(
         url = "https://github.com/rsms/inter",
         licenseName = "SIL Open Font License, Version 1.1",
         licenseUrl = "https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt"
+    ),
+    UsedLibrary(
+        name = "Google Sans Flex",
+        version = "3.007",
+        dependency = "Google Fonts: Google Sans Flex",
+        url = "https://fonts.google.com/specimen/Google+Sans+Flex",
+        licenseName = "SIL Open Font License, Version 1.1",
+        licenseUrl = "https://openfontlicense.org"
     )
 )
 
@@ -189,7 +198,13 @@ fun AboutAppScreen(onBackClick: () -> Unit) {
             TopAppBar(
                 title = {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("About", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "About",
+                            color = TextPrimary,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader
+                        )
                     }
                 },
                 navigationIcon = {
@@ -237,6 +252,7 @@ fun AboutAppScreen(onBackClick: () -> Unit) {
                 text = "Acta",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
+                fontFamily = GoogleSansFlexHeader,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.CenterHorizontally)

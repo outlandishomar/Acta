@@ -131,8 +131,9 @@ fun ThemeScreen(
                         Text(
                             text = "Appearance",
                             color = TextPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader
                         )
                     }
                 },

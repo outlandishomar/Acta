@@ -1010,7 +1010,7 @@ fun TaskTopBar(
             val maxWidthPx = constraints.maxWidth
             val baseStyle = TextStyle(
                 fontWeight = FontWeight.Bold,
-                fontFamily = InterDisplay,
+                fontFamily = GoogleSansFlexHeader,
                 color = TextPrimary,
                 platformStyle = PlatformTextStyle(includeFontPadding = false)
             )

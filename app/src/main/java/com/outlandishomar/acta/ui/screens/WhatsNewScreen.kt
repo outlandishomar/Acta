@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.outlandishomar.acta.ui.theme.Blue500
 import com.outlandishomar.acta.ui.theme.Divider
+import com.outlandishomar.acta.ui.theme.GoogleSansFlexHeader
 import com.outlandishomar.acta.ui.theme.InterText
 import com.outlandishomar.acta.ui.theme.TextPrimary
 import com.outlandishomar.acta.ui.theme.TextSecondary
@@ -149,9 +150,9 @@ fun WhatsNewScreen(onBackClick: () -> Unit) {
                         Text(
                             text = "What's new?",
                             color = TextPrimary,
-                            fontSize = 20.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = InterText
+                            fontFamily = GoogleSansFlexHeader
                         )
                     }
                 },

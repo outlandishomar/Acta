@@ -75,7 +75,13 @@ fun BackupScreen(onBackClick: () -> Unit) {
             TopAppBar(
                 title = {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Backup", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Backup",
+                            color = TextPrimary,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader
+                        )
                     }
                 },
                 navigationIcon = {

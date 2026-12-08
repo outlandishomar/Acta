@@ -29,7 +29,13 @@ fun HideTasksSettingsScreen(viewModel: TaskViewModel, onBackClick: () -> Unit) {
             TopAppBar(
                 title = {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Hide", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Hide",
+                            color = TextPrimary,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader
+                        )
                     }
                 },
                 navigationIcon = {

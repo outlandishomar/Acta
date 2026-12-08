@@ -73,8 +73,9 @@ fun LockScreenSettingsScreen(onBackClick: () -> Unit, onBackupClick: () -> Unit)
                         Text(
                             text = "App Lock",
                             color = TextPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader
                         )
                     }
                 },

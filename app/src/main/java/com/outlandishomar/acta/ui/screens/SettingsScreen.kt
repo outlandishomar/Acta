@@ -169,8 +169,9 @@ fun SettingsScreen(
                         Text(
                             text = "Settings",
                             color = TextPrimary,
-                            fontSize = 20.sp,
+                            fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
+                            fontFamily = GoogleSansFlexHeader,
                             modifier = Modifier.clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null

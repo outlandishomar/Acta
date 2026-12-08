@@ -1,9 +1,13 @@
+@file:OptIn(ExperimentalTextApi::class)
+
 package com.outlandishomar.acta.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -18,6 +22,25 @@ val InterText = FontFamily(
 
 val InterDisplay = FontFamily(
     Font(R.font.inter_display_bold, FontWeight.Bold)
+)
+
+private val googleSansFlexVariation = FontVariation.Settings(
+    FontVariation.weight(900),
+    FontVariation.width(112f),
+    FontVariation.slant(-10f)
+)
+
+val GoogleSansFlexHeader = FontFamily(
+    Font(
+        resId = R.font.google_sans_flex,
+        weight = FontWeight.Bold,
+        variationSettings = googleSansFlexVariation
+    ),
+    Font(
+        resId = R.font.google_sans_flex,
+        weight = FontWeight.Black,
+        variationSettings = googleSansFlexVariation
+    )
 )
 
 val Typography = Typography(
