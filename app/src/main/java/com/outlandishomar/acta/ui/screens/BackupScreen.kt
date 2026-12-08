@@ -192,6 +192,10 @@ fun BackupScreen(onBackClick: () -> Unit) {
                             }
                             // Re-apply settings so the UI reflects imported values
                             com.outlandishomar.acta.data.applyAppSettings(context)
+                            val isSysDark = (context.resources.configuration.uiMode and
+                                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                                android.content.res.Configuration.UI_MODE_NIGHT_YES
+                            applyThemeMode(context, isSysDark)
                             Toast.makeText(context, "Backup imported successfully", Toast.LENGTH_SHORT).show()
                         } catch (e: Exception) {
                             Toast.makeText(context, "Import failed: ${e.message}", Toast.LENGTH_LONG).show()

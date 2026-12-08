@@ -14,9 +14,6 @@ object AppSettings {
     // User Profile State
     var userName by mutableStateOf("")
     var userBirthday by mutableStateOf<LocalDate?>(null)
-    
-    // Pro Plan State - All features unlocked for everyone
-    var isPro by mutableStateOf(true)
 
     // Lock Screen State
     var isLockScreenEnabled by mutableStateOf(false)
@@ -82,10 +79,7 @@ fun applyAppSettings(context: Context) {
     // 1 = Monday, 7 = Sunday
     val savedDay = prefs.getInt("first_day_of_week", DayOfWeek.MONDAY.value)
     AppSettings.firstDayOfWeek = DayOfWeek.of(savedDay)
-    
-    // Always enable all features for all users
-    AppSettings.isPro = true
-    
+
     val lockEnabled = prefs.getBoolean("is_lock_screen_enabled", false)
     val devicePasscodeEnabled = prefs.getBoolean("is_device_passcode_enabled", false)
     AppSettings.isLockScreenEnabled = lockEnabled
@@ -141,14 +135,6 @@ fun saveFirstDayOfWeek(context: Context, day: DayOfWeek) {
         .putInt("first_day_of_week", day.value)
         .apply()
     AppSettings.firstDayOfWeek = day
-}
-
-fun saveIsPro(context: Context, isPro: Boolean) {
-    context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        .edit()
-        .putBoolean("is_pro", true)
-        .apply()
-    AppSettings.isPro = true
 }
 
 fun saveHideTasksSettings(context: Context, hideAll: Boolean, hideRegular: Boolean, hideToday: Boolean, hideInbox: Boolean) {

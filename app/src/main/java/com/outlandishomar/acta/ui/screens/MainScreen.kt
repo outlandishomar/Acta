@@ -56,7 +56,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.outlandishomar.acta.data.isTodayUserBirthday
 import com.outlandishomar.acta.ui.components.AddTaskDialog
 import com.outlandishomar.acta.ui.components.BirthdayConfettiOverlay
-import com.outlandishomar.acta.ui.components.TaskTypePickerSheet
 import com.outlandishomar.acta.ui.components.UndoFloatingBar
 import com.outlandishomar.acta.ui.theme.BottomBarBackground
 import com.outlandishomar.acta.ui.theme.Blue500

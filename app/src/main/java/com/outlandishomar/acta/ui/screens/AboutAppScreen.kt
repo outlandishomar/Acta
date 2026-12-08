@@ -131,14 +131,6 @@ private val usedLibraries = listOf(
         licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0.txt"
     ),
     UsedLibrary(
-        name = "Navigation Compose",
-        version = "2.8.9",
-        dependency = "androidx.navigation:navigation-compose:2.8.9",
-        url = "https://developer.android.com/jetpack/compose/navigation",
-        licenseName = "The Apache Software License, Version 2.0",
-        licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-    ),
-    UsedLibrary(
         name = "KSP - Kotlin Symbol Processing",
         version = "2.0.21-1.0.26",
         dependency = "com.google.devtools.ksp:2.0.21-1.0.26",
@@ -184,6 +176,11 @@ private val usedLibraries = listOf(
 @Composable
 fun AboutAppScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
+    val appVersion = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty().ifBlank { "3.0" }
+    }
     var showUsedLibrariesDialog by remember { mutableStateOf(false) }
     var showDonateDialog by remember { mutableStateOf(false) }
 
@@ -359,7 +356,7 @@ fun AboutAppScreen(onBackClick: () -> Unit) {
                 ) {
                     // Unified version on the left
                     Text(
-                        text = "v.3.0",
+                        text = "v.$appVersion",
                         fontSize = 12.sp,
                         color = TextSecondary.copy(alpha = 0.6f),
                         modifier = Modifier.align(Alignment.CenterStart)

@@ -12,16 +12,44 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.outlandishomar.acta.MainActivity
 import com.outlandishomar.acta.R
+import com.outlandishomar.acta.data.local.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class TaskAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val taskId = intent.getIntExtra("EXTRA_TASK_ID", -1)
-        val taskTitle = intent.getStringExtra("EXTRA_TASK_TITLE") ?: "Task"
+        val taskId = intent.getIntExtra(AlarmScheduler.EXTRA_TASK_ID, -1)
+        val fallbackTitle = intent.getStringExtra(AlarmScheduler.EXTRA_TASK_TITLE) ?: "Task"
+        val occurrenceDate = intent.getLongExtra(AlarmScheduler.EXTRA_OCCURRENCE_DATE, -1L)
 
-        Log.d("TaskAlarmReceiver", "Received alarm for task $taskId: $taskTitle")
+        Log.d("TaskAlarmReceiver", "Received alarm for task $taskId: $fallbackTitle")
 
-        if (taskId != -1) {
-            showNotification(context, taskId, taskTitle)
+        if (taskId == -1) return
+
+        val appContext = context.applicationContext
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val dao = AppDatabase.getInstance(appContext).taskDao()
+                val task = dao.getTaskById(taskId) ?: return@launch // Task was deleted
+
+                // Skip a single occurrence the user deleted (repeating tasks)
+                val isDeletedOccurrence = occurrenceDate != -1L &&
+                    dao.countException(taskId, occurrenceDate) > 0
+                if (!isDeletedOccurrence) {
+                    showNotification(appContext, taskId, task.title)
+                }
+
+                // Each alert slot holds one alarm, so arm the next occurrence of a repeating task
+                if (task.repeatMode != "ONCE") {
+                    AlarmScheduler.scheduleTaskAlarm(appContext, task)
+                }
+            } catch (e: Exception) {
+                Log.e("TaskAlarmReceiver", "Failed to handle alarm for task $taskId", e)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 

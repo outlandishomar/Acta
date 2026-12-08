@@ -149,6 +149,11 @@ fun SettingsScreen(
 
     val isDark = ThemeState.isThemeDark
     val context = LocalContext.current
+    val appVersion = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty().ifBlank { "3.0" }
+    }
     val isFullBleedTop = SessionBackgroundArt.isFullBleedTop(context)
 
     Box(
@@ -260,7 +265,7 @@ fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Outlined.Campaign,
                     title = "What's new?",
-                    subtext = "Version 3.0",
+                    subtext = "Version $appVersion",
                     onClick = { onOpenSubPage(SettingsSubPage.WHATS_NEW) }
                 )
 

@@ -118,6 +118,13 @@ interface TaskDao {
     @Query("SELECT * FROM task_exceptions")
     suspend fun getAllExceptions(): List<TaskException>
 
+    // Alarms – tasks that may need an alarm re-armed (after boot, update, restore...)
+    @Query("SELECT * FROM tasks WHERE alertEnabled = 1 AND date != 0")
+    suspend fun getTasksWithAlerts(): List<Task>
+
+    @Query("SELECT COUNT(*) FROM task_exceptions WHERE taskId = :taskId AND dateMillis = :dateMillis")
+    suspend fun countException(taskId: Int, dateMillis: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTasks(tasks: List<Task>)
 
