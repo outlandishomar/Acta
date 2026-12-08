@@ -28,7 +28,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.outlandishomar.acta.R
-import com.outlandishomar.acta.data.AppIconManager
 import com.outlandishomar.acta.ui.theme.Blue500
 import com.outlandishomar.acta.ui.theme.Divider
 import com.outlandishomar.acta.ui.theme.TextPrimary
@@ -179,14 +178,8 @@ fun AboutAppScreen(onBackClick: () -> Unit) {
     var showUsedLibrariesDialog by remember { mutableStateOf(false) }
     var showDonateDialog by remember { mutableStateOf(false) }
 
-    val currentIcon = AppIconManager.currentIcon
     val isDarkScheme = ThemeState.isThemeDark || White.calculateLuminance() <= 0.5f
-    val logoRes = when (currentIcon) {
-        com.outlandishomar.acta.data.AppIcon.DEFAULT -> R.drawable.subttasks
-        com.outlandishomar.acta.data.AppIcon.THREE_DOTS -> R.drawable.logo_3dots
-        com.outlandishomar.acta.data.AppIcon.CURRENT_2 -> R.drawable.logo_current2
-        com.outlandishomar.acta.data.AppIcon.ACTA_WORD -> R.drawable.logo_actaword
-    }
+    val logoRes = R.drawable.ic_app_logo
     val noveltyRes = if (isDarkScheme) R.drawable.noveltylight else R.drawable.noveltydark
     val linkColor = if (isDarkScheme) Color(0xFF64B5F6) else Color(0xFF1976D2)
 

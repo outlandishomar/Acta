@@ -62,7 +62,6 @@ fun ThemeScreen(
     val isSystemDark = isSystemInDarkTheme()
 
     val coroutineScope = rememberCoroutineScope()
-    var selectedTab by remember { mutableIntStateOf(0) }
 
     val themePrefs = remember { context.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE) }
     var savedCustomThemes by remember { mutableStateOf(loadSavedCustomThemes(themePrefs)) }
@@ -81,10 +80,6 @@ fun ThemeScreen(
     }
     var hexCode by remember { mutableStateOf("") }
     val parsedColor = remember(hexCode) { parseHexColor(hexCode) }
-
-    BackHandler(enabled = selectedTab == 1) {
-        selectedTab = 0
-    }
 
     fun updateTheme(mode: String) {
         activePrimary = null
@@ -123,13 +118,7 @@ fun ThemeScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (selectedTab == 1) {
-                            selectedTab = 0
-                        } else {
-                            onBackClick()
-                        }
-                    }) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -139,72 +128,12 @@ fun ThemeScreen(
                 },
                 title = {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(40.dp)
-                        ) {
-                            // Theme Tab
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) { selectedTab = 0 }
-                                    .padding(vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Theme",
-                                    fontSize = 20.sp,
-                                    fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selectedTab == 0) TextPrimary else TextSecondary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                val themeIndicatorWidth by animateDpAsState(
-                                    targetValue = if (selectedTab == 0) 44.dp else 0.dp,
-                                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-                                    label = "theme_indicator"
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .height(3.dp)
-                                        .width(themeIndicatorWidth)
-                                        .clip(RoundedCornerShape(1.5.dp))
-                                        .background(if (selectedTab == 0) Blue500 else Color.Transparent)
-                                )
-                            }
-
-                            // Icon Tab
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) { selectedTab = 1 }
-                                    .padding(vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Icon",
-                                    fontSize = 20.sp,
-                                    fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selectedTab == 1) TextPrimary else TextSecondary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                val iconIndicatorWidth by animateDpAsState(
-                                    targetValue = if (selectedTab == 1) 40.dp else 0.dp,
-                                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-                                    label = "icon_indicator"
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .height(3.dp)
-                                        .width(iconIndicatorWidth)
-                                        .clip(RoundedCornerShape(1.5.dp))
-                                        .background(if (selectedTab == 1) Blue500 else Color.Transparent)
-                                )
-                            }
-                        }
+                        Text(
+                            text = "Appearance",
+                            color = TextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 },
                 actions = {
@@ -216,7 +145,6 @@ fun ThemeScreen(
             )
         }
     ) { innerPadding ->
-        if (selectedTab == 0) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -545,9 +473,6 @@ fun ThemeScreen(
                 }
             }
         }
-    } else {
-        AppIconsContent(modifier = Modifier.padding(innerPadding))
-    }
     }
 
     val isBgDark = ThemeState.isThemeDark || White.calculateLuminance() <= 0.5f

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
-import com.outlandishomar.acta.data.AppIconManager
 import com.outlandishomar.acta.data.AppSettings
 import com.outlandishomar.acta.data.saveFirstDayOfWeek
 import java.time.DayOfWeek
@@ -217,7 +216,7 @@ fun SettingsScreen(
                 SettingsItem(
                     icon = if (isDark) R.drawable.moonwhite else R.drawable.sundark,
                     title = "Appearance",
-                    subtext = "$themeSubtext • ${AppIconManager.currentIcon.displayName}",
+                    subtext = themeSubtext,
                     onClick = { onOpenSubPage(SettingsSubPage.THEME) }
                 )
 

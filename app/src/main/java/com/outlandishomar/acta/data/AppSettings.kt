@@ -78,7 +78,6 @@ fun clearHideModeTaskIds(context: Context): Set<Int> {
 }
 
 fun applyAppSettings(context: Context) {
-    AppIconManager.init(context)
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
     // 1 = Monday, 7 = Sunday
     val savedDay = prefs.getInt("first_day_of_week", DayOfWeek.MONDAY.value)
