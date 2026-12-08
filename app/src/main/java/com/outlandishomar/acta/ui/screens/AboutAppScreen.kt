@@ -348,48 +348,13 @@ fun AboutAppScreen(onBackClick: () -> Unit) {
                 Box(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // Google Play & GitHub versions on the left
-                    Column(
-                        horizontalAlignment = Alignment.Start,
-                        verticalArrangement = Arrangement.Center,
+                    // Unified version on the left
+                    Text(
+                        text = "v.3.0",
+                        fontSize = 12.sp,
+                        color = TextSecondary.copy(alpha = 0.6f),
                         modifier = Modifier.align(Alignment.CenterStart)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_play_store),
-                                contentDescription = "Google Play",
-                                tint = TextSecondary.copy(alpha = 0.6f),
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "v2.2",
-                                fontSize = 11.5.sp,
-                                color = TextSecondary.copy(alpha = 0.6f)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_github),
-                                contentDescription = "GitHub",
-                                tint = TextSecondary.copy(alpha = 0.6f),
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "v2.2",
-                                fontSize = 11.5.sp,
-                                color = TextSecondary.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
+                    )
 
                     // Privacy Policy in the center
                     Text(

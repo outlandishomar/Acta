@@ -657,6 +657,7 @@ fun MainScreen(openTaskId: Int = -1, onTaskOpened: () -> Unit = {}) {
             ) {
                 when (currentSubPage) {
                     SettingsSubPage.PROFILE -> ProfileScreen(onBackClick = onSubPageBack)
+                    SettingsSubPage.WHATS_NEW -> WhatsNewScreen(onBackClick = onSubPageBack)
                     SettingsSubPage.ABOUT -> AboutAppScreen(onBackClick = onSubPageBack)
                     SettingsSubPage.BACKUP -> BackupScreen(onBackClick = onSubPageBack)
                     SettingsSubPage.THEME -> ThemeScreen(onBackClick = onSubPageBack)

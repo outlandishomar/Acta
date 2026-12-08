@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Star
@@ -119,6 +120,7 @@ private fun ProfilePillCard(
 
 enum class SettingsSubPage {
     PROFILE,
+    WHATS_NEW,
     ABOUT,
     BACKUP,
     THEME,
@@ -253,6 +255,13 @@ fun SettingsScreen(
                     title = "Backup",
                     subtext = "Export or import data",
                     onClick = { onOpenSubPage(SettingsSubPage.BACKUP) }
+                )
+
+                SettingsItem(
+                    icon = Icons.Outlined.Campaign,
+                    title = "What's new?",
+                    subtext = "Version 3.0",
+                    onClick = { onOpenSubPage(SettingsSubPage.WHATS_NEW) }
                 )
 
                 SettingsItem(
