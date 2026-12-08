@@ -79,9 +79,46 @@ private data class ChangelogRelease(
 
 private val changelogReleases = listOf(
     ChangelogRelease(
-        version = "3.0",
+        version = "3.1",
         dateLabel = "December 2026",
         initiallyExpanded = true,
+        entries = listOf(
+            ChangelogEntry(
+                title = "Task Style (Minimal & Expressive)",
+                badge = ChangelogBadgeType.NEW,
+                description = "Switch between Minimal flat lists and Expressive rounded task cards with 10 custom colors and 25 background patterns across your lists, pop-ups, and widget."
+            ),
+            ChangelogEntry(
+                title = "New app icon & logo",
+                badge = ChangelogBadgeType.NEW,
+                description = "Refreshed Acta's identity with a cleaner, unified app icon and in-app logo."
+            ),
+            ChangelogEntry(
+                title = "New header typography",
+                badge = ChangelogBadgeType.NEW,
+                description = "Added Google Sans Flex for main screen headers across Tasks, Inbox, and Settings."
+            ),
+            ChangelogEntry(
+                title = "Strict 100% offline privacy",
+                badge = ChangelogBadgeType.IMPROVED,
+                description = "Disabled Android Cloud Auto Backup so your data never leaves your device or syncs to Google Drive."
+            ),
+            ChangelogEntry(
+                title = "Complete offline backup & restore",
+                badge = ChangelogBadgeType.FIXED,
+                description = "Backups now include your profile (name & birthday), custom themes, hide settings, subtask completions, repeating exceptions, task style, and task backgrounds."
+            ),
+            ChangelogEntry(
+                title = "Alarms & recurring reminders",
+                badge = ChangelogBadgeType.FIXED,
+                description = "Fixed scheduled reminders so they reliably survive device reboots and re-arm properly for repeating tasks."
+            )
+        )
+    ),
+    ChangelogRelease(
+        version = "3.0",
+        dateLabel = "December 2026",
+        initiallyExpanded = false,
         entries = listOf(
             ChangelogEntry(
                 title = "Widget system overhaul",
