@@ -513,17 +513,18 @@ fun HomeScreen(
                             .background(TopBarBackground)
                             .statusBarsPadding()
                     ) {
-                        val displayName = AppSettings.userName.trim().ifEmpty { "User" }
-                        val greetingTitle = if (isTodayUserBirthday()) {
-                            "Happy Birthday, $displayName"
-                        } else {
-                            "Hi, $displayName"
+                        val trimmedName = AppSettings.userName.trim()
+                        val isBirthdayToday = isTodayUserBirthday()
+                        val greetingTitle = when {
+                            isBirthdayToday -> "Happy Birthday!"
+                            trimmedName.isNotEmpty() -> "Hi, $trimmedName"
+                            else -> null
                         }
                         TaskTopBar(
                             selectedDate = selectedDate,
                             onCalendarClick = { showDatePicker = true },
                             titleText = greetingTitle,
-                            onTitleClick = onProfileClick
+                            onTitleClick = if (isBirthdayToday || trimmedName.isNotEmpty()) onProfileClick else null
                         )
                         CalendarStrip(
                             selectedDate = selectedDate,
@@ -913,63 +914,18 @@ fun HomeScreen(
         )
     }
 
-    // --- Material 3 Date Picker Dialog ---
+    // --- Custom Year -> Month -> Day Date Picker Dialog ---
     if (showDatePicker) {
         val currentYear = LocalDate.now().year
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant()
-                .toEpochMilli(),
-            yearRange = (currentYear - 10)..(currentYear + 10)
+        com.outlandishomar.acta.ui.components.ActaDatePickerDialog(
+            initialDate = selectedDate,
+            yearRange = (currentYear - 10)..(currentYear + 10),
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { pickedDate ->
+                viewModel.selectDate(pickedDate)
+                showDatePicker = false
+            }
         )
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val pickedDate = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                        viewModel.selectDate(pickedDate)
-                    }
-                    showDatePicker = false
-                }) {
-                    Text("OK", color = Blue500)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel", color = TextSecondary)
-                }
-            },
-            colors = DatePickerDefaults.colors(
-                containerColor = White
-            )
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = White,
-                    titleContentColor = Blue500,
-                    headlineContentColor = TextPrimary,
-                    weekdayContentColor = TextSecondary,
-                    subheadContentColor = TextSecondary,
-                    navigationContentColor = TextPrimary,
-                    yearContentColor = TextPrimary,
-                    currentYearContentColor = Blue500,
-                    selectedYearContainerColor = Blue500,
-                    selectedYearContentColor = White,
-                    dayContentColor = TextPrimary,
-                    selectedDayContainerColor = Blue500,
-                    selectedDayContentColor = White,
-                    todayContentColor = Blue500,
-                    todayDateBorderColor = Blue500,
-                    dividerColor = Divider
-                )
-            )
-        }
     }
 }
 }
@@ -980,7 +936,7 @@ fun TaskTopBar(
     selectedDate: LocalDate,
     onCalendarClick: () -> Unit,
     titleText: String? = null,
-    onTitleClick: (() -> Unit)? = onCalendarClick
+    onTitleClick: (() -> Unit)? = null
 ) {
     val title = titleText ?: selectedDate.format(
         DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())

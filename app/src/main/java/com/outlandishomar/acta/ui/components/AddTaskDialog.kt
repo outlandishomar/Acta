@@ -1011,66 +1011,23 @@ fun AddTaskDialog(
     }
 
     if (showDatePickerDialog) {
-        val initialSelectedMillis = if (editingDateType == "START") {
-            selectedTimeDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val initialDate = if (editingDateType == "START") {
+            selectedTimeDate
         } else {
-            (endDate ?: selectedTimeDate.plusDays(7)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            endDate ?: selectedTimeDate.plusDays(7)
         }
-
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialSelectedMillis
+        ActaDatePickerDialog(
+            initialDate = initialDate,
+            onDismiss = { showDatePickerDialog = false },
+            onDateSelected = { pickedDate ->
+                if (editingDateType == "START") {
+                    selectedTimeDate = pickedDate
+                } else {
+                    endDate = pickedDate
+                }
+                showDatePickerDialog = false
+            }
         )
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePickerDialog = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val pickedDate = java.time.Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                        if (editingDateType == "START") {
-                            selectedTimeDate = pickedDate
-                        } else {
-                            endDate = pickedDate
-                        }
-                    }
-                    showDatePickerDialog = false
-                }) {
-                    Text("OK", color = Blue500)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePickerDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
-                }
-            },
-            colors = DatePickerDefaults.colors(
-                containerColor = White
-            )
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = White,
-                    titleContentColor = Blue500,
-                    headlineContentColor = TextPrimary,
-                    weekdayContentColor = TextSecondary,
-                    subheadContentColor = TextSecondary,
-                    navigationContentColor = TextPrimary,
-                    yearContentColor = TextPrimary,
-                    currentYearContentColor = Blue500,
-                    selectedYearContainerColor = Blue500,
-                    selectedYearContentColor = White,
-                    dayContentColor = TextPrimary,
-                    selectedDayContainerColor = Blue500,
-                    selectedDayContentColor = White,
-                    todayContentColor = Blue500,
-                    todayDateBorderColor = Blue500,
-                    dividerColor = Divider
-                )
-            )
-        }
     }
 }
 

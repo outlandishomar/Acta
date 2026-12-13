@@ -11,8 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -794,9 +794,13 @@ private fun ColorPalettePicker(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val thumbSize = 24.dp
+        val thumbSizePx = with(density) { thumbSize.toPx() }
+
         // --- Bar 1: Hue Picker ---
-        var canvasWidth1 by remember { mutableFloatStateOf(1f) }
-        var selectedX1 by remember { mutableFloatStateOf(-1f) }
+        var barWidth1 by remember { mutableFloatStateOf(0f) }
+        var huePicked by remember { mutableStateOf(false) }
 
         Box(
             modifier = Modifier
@@ -806,33 +810,37 @@ private fun ColorPalettePicker(
                 .background(hueGradient)
                 .border(1.dp, Divider.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                 .onGloballyPositioned { coordinates ->
-                    canvasWidth1 = coordinates.size.width.toFloat().coerceAtLeast(1f)
+                    barWidth1 = coordinates.size.width.toFloat()
                 }
                 .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        selectedX1 = offset.x.coerceIn(0f, canvasWidth1)
-                        val fraction = (selectedX1 / canvasWidth1).coerceIn(0f, 1f)
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        val w = size.width.toFloat().coerceAtLeast(1f)
+                        val fraction = (down.position.x / w).coerceIn(0f, 1f)
+                        huePicked = true
                         selectedHue = fraction * 360f
                         updateColor(selectedHue, selectedShadeFraction)
-                    }
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        selectedX1 = change.position.x.coerceIn(0f, canvasWidth1)
-                        val fraction = (selectedX1 / canvasWidth1).coerceIn(0f, 1f)
-                        selectedHue = fraction * 360f
-                        updateColor(selectedHue, selectedShadeFraction)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            change.consume()
+                            val f = (change.position.x / w).coerceIn(0f, 1f)
+                            selectedHue = f * 360f
+                            updateColor(selectedHue, selectedShadeFraction)
+                        }
                     }
                 }
         ) {
-            if (selectedX1 >= 0f) {
-                val density = LocalDensity.current
-                val thumbOffsetDp = with(density) { (selectedX1 - 12.dp.toPx()).toDp() }
+            if (huePicked && barWidth1 > 0f) {
+                val fraction = (selectedHue / 360f).coerceIn(0f, 1f)
+                val maxTravelPx = (barWidth1 - thumbSizePx).coerceAtLeast(0f)
+                val thumbOffsetDp = with(density) { (fraction * maxTravelPx).toDp() }
                 Box(
                     modifier = Modifier
                         .offset(x = thumbOffsetDp)
-                        .size(24.dp)
+                        .size(thumbSize)
                         .align(Alignment.CenterStart)
                         .clip(CircleShape)
                         .background(Color.White)
@@ -844,14 +852,7 @@ private fun ColorPalettePicker(
         Spacer(modifier = Modifier.height(10.dp))
 
         // --- Bar 2: Shade / Lightness Picker (Black -> Color -> White) ---
-        var canvasWidth2 by remember { mutableFloatStateOf(1f) }
-        var selectedX2 by remember { mutableFloatStateOf(-1f) }
-
-        LaunchedEffect(canvasWidth2) {
-            if (selectedX2 < 0f && canvasWidth2 > 1f) {
-                selectedX2 = canvasWidth2 * 0.5f
-            }
-        }
+        var barWidth2 by remember { mutableFloatStateOf(0f) }
 
         Box(
             modifier = Modifier
@@ -861,31 +862,33 @@ private fun ColorPalettePicker(
                 .background(shadeGradient)
                 .border(1.dp, Divider.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                 .onGloballyPositioned { coordinates ->
-                    canvasWidth2 = coordinates.size.width.toFloat().coerceAtLeast(1f)
+                    barWidth2 = coordinates.size.width.toFloat()
                 }
                 .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        selectedX2 = offset.x.coerceIn(0f, canvasWidth2)
-                        selectedShadeFraction = (selectedX2 / canvasWidth2).coerceIn(0f, 1f)
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        val w = size.width.toFloat().coerceAtLeast(1f)
+                        selectedShadeFraction = (down.position.x / w).coerceIn(0f, 1f)
                         updateColor(selectedHue, selectedShadeFraction)
-                    }
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        selectedX2 = change.position.x.coerceIn(0f, canvasWidth2)
-                        selectedShadeFraction = (selectedX2 / canvasWidth2).coerceIn(0f, 1f)
-                        updateColor(selectedHue, selectedShadeFraction)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            change.consume()
+                            selectedShadeFraction = (change.position.x / w).coerceIn(0f, 1f)
+                            updateColor(selectedHue, selectedShadeFraction)
+                        }
                     }
                 }
         ) {
-            if (selectedX2 >= 0f) {
-                val density = LocalDensity.current
-                val thumbOffsetDp = with(density) { (selectedX2 - 12.dp.toPx()).toDp() }
+            if (barWidth2 > 0f) {
+                val maxTravelPx = (barWidth2 - thumbSizePx).coerceAtLeast(0f)
+                val thumbOffsetDp = with(density) { (selectedShadeFraction * maxTravelPx).toDp() }
                 Box(
                     modifier = Modifier
                         .offset(x = thumbOffsetDp)
-                        .size(24.dp)
+                        .size(thumbSize)
                         .align(Alignment.CenterStart)
                         .clip(CircleShape)
                         .background(Color.White)

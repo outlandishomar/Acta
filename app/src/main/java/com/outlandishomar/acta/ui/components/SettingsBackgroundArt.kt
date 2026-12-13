@@ -240,8 +240,6 @@ private fun trimHorizontalBlankColumns(text: String): String {
 
 val SETTINGS_BACKGROUND_ART_OPTIONS = listOf(
     BackgroundArtOption(R.string.ascii_god, "Creation"),
-    BackgroundArtOption(R.string.ascii_miku, "Miku"),
-    BackgroundArtOption(R.string.ascii_blackhole, "Black Hole"),
     BackgroundArtOption(R.string.ascii_pulp_fiction_dance, "Pulp Fiction Dance"),
     BackgroundArtOption(R.string.ascii_kill_bill, "Kill Bill"),
     BackgroundArtOption(R.string.ascii_se7en, "Se7en"),

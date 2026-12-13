@@ -443,59 +443,14 @@ fun InboxScreen(
     // --- Material 3 Date Picker Dialog ---
     if (showDatePicker) {
         val currentYear = LocalDate.now().year
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant()
-                .toEpochMilli(),
-            yearRange = (currentYear - 10)..(currentYear + 10)
+        com.outlandishomar.acta.ui.components.ActaDatePickerDialog(
+            initialDate = selectedDate,
+            yearRange = (currentYear - 10)..(currentYear + 10),
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { pickedDate ->
+                viewModel.selectDate(pickedDate)
+                showDatePicker = false
+            }
         )
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val pickedDate = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                        viewModel.selectDate(pickedDate)
-                    }
-                    showDatePicker = false
-                }) {
-                    Text("OK", color = Blue500)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel", color = TextSecondary)
-                }
-            },
-            colors = DatePickerDefaults.colors(
-                containerColor = White
-            )
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = White,
-                    titleContentColor = Blue500,
-                    headlineContentColor = TextPrimary,
-                    weekdayContentColor = TextSecondary,
-                    subheadContentColor = TextSecondary,
-                    navigationContentColor = TextPrimary,
-                    yearContentColor = TextPrimary,
-                    currentYearContentColor = Blue500,
-                    selectedYearContainerColor = Blue500,
-                    selectedYearContentColor = White,
-                    dayContentColor = TextPrimary,
-                    selectedDayContainerColor = Blue500,
-                    selectedDayContentColor = White,
-                    todayContentColor = Blue500,
-                    todayDateBorderColor = Blue500,
-                    dividerColor = Divider
-                )
-            )
-        }
     }
 }

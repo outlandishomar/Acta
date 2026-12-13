@@ -51,10 +51,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 private fun ProfilePillCard(
     userName: String,
-    formattedBirthday: String?,
     onClick: () -> Unit
 ) {
-    val hasProfile = userName.isNotEmpty() || formattedBirthday != null
     val titleText = if (userName.isNotEmpty()) userName else "Profile"
 
     Surface(
@@ -85,16 +83,6 @@ private fun ProfilePillCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (hasProfile && formattedBirthday != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = formattedBirthday,
-                        fontSize = 14.sp,
-                        color = TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -205,15 +193,8 @@ fun SettingsScreen(
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                val formattedBirthday = remember(AppSettings.userBirthday) {
-                    AppSettings.userBirthday?.format(
-                        DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())
-                    )
-                }
-
                 ProfilePillCard(
                     userName = AppSettings.userName.trim(),
-                    formattedBirthday = formattedBirthday,
                     onClick = { onOpenSubPage(SettingsSubPage.PROFILE) }
                 )
 
@@ -263,14 +244,14 @@ fun SettingsScreen(
                 )
 
                 SettingsItem(
-                    icon = Icons.Outlined.Campaign,
+                    icon = R.drawable.ic_whats_new,
                     title = "What's new?",
                     subtext = "Version $appVersion",
                     onClick = { onOpenSubPage(SettingsSubPage.WHATS_NEW) }
                 )
 
                 SettingsItem(
-                    icon = Icons.Filled.Info,
+                    icon = R.drawable.ic_about,
                     title = "About",
                     subtext = "App info",
                     onClick = { onOpenSubPage(SettingsSubPage.ABOUT) }

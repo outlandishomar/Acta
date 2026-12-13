@@ -211,70 +211,16 @@ fun ProfileScreen(onBackClick: () -> Unit) {
 
     if (showBirthdayPicker) {
         val today = remember { LocalDate.now() }
-        val todayMaxMillis = remember(today) {
-            today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        }
-        val initialMillis = remember(selectedBirthday) {
-            (selectedBirthday ?: today.minusYears(20))
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant()
-                .toEpochMilli()
-        }
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialMillis,
+        com.outlandishomar.acta.ui.components.ActaDatePickerDialog(
+            initialDate = selectedBirthday ?: today,
             yearRange = 1920..today.year,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return utcTimeMillis <= todayMaxMillis
-                }
+            maxDate = today,
+            onDismiss = { showBirthdayPicker = false },
+            onDateSelected = { pickedDate ->
+                selectedBirthday = pickedDate
+                saveUserProfile(context, nameInput, pickedDate)
+                showBirthdayPicker = false
             }
         )
-
-        val selectedDateTextColor = if (Blue500.calculateLuminance() <= 0.5f) Color.White else Color(0xFF1E1E1E)
-        DatePickerDialog(
-            onDismissRequest = { showBirthdayPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val pickedDate = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                        selectedBirthday = pickedDate
-                        saveUserProfile(context, nameInput, pickedDate)
-                    }
-                    showBirthdayPicker = false
-                }) {
-                    Text("OK", color = Blue500)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBirthdayPicker = false }) {
-                    Text("Cancel", color = TextSecondary)
-                }
-            },
-            colors = DatePickerDefaults.colors(containerColor = White)
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = White,
-                    titleContentColor = Blue500,
-                    headlineContentColor = TextPrimary,
-                    weekdayContentColor = TextSecondary,
-                    subheadContentColor = TextSecondary,
-                    navigationContentColor = TextPrimary,
-                    yearContentColor = TextPrimary,
-                    currentYearContentColor = Blue500,
-                    selectedYearContainerColor = Blue500,
-                    selectedYearContentColor = selectedDateTextColor,
-                    dayContentColor = TextPrimary,
-                    selectedDayContainerColor = Blue500,
-                    selectedDayContentColor = selectedDateTextColor,
-                    todayContentColor = Blue500,
-                    todayDateBorderColor = Blue500,
-                    dividerColor = Divider
-                )
-            )
-        }
     }
 }
