@@ -297,17 +297,10 @@ fun ThemeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
-            HorizontalDivider(color = Divider, thickness = 0.5.dp)
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Dynamic Color Section (Android 12+ Material You Accent)
-            val isDynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            val isDynamicColorEnabled = ThemeState.isDynamicColorEnabled
-            val toggleDynamicColor: (Boolean) -> Unit = { enabled ->
-                if (isDynamicColorSupported) {
+            // Dynamic Color Section (Android 12+ only)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val isDynamicColorEnabled = ThemeState.isDynamicColorEnabled
+                val toggleDynamicColor: (Boolean) -> Unit = { enabled ->
                     saveDynamicColorEnabled(context, enabled, isSystemDark)
                     coroutineScope.launch {
                         try {
@@ -315,62 +308,55 @@ fun ThemeScreen(
                         } catch (e: Exception) {}
                     }
                 }
-            }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .then(
-                        if (isDynamicColorSupported) {
-                            Modifier.clickable { toggleDynamicColor(!isDynamicColorEnabled) }
-                        } else {
-                            Modifier.alpha(0.55f)
-                        }
-                    )
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                Spacer(modifier = Modifier.height(28.dp))
+
+                HorizontalDivider(color = Divider, thickness = 0.5.dp)
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { toggleDynamicColor(!isDynamicColorEnabled) }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(
                         text = "Dynamic Color",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        modifier = Modifier.weight(1f).padding(end = 16.dp)
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (isDynamicColorSupported) {
-                            "Use wallpaper accent color (Android 12+)"
-                        } else {
-                            "Requires Android 12 or higher"
-                        },
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        lineHeight = 18.sp
+
+                    Switch(
+                        checked = isDynamicColorEnabled,
+                        onCheckedChange = { enabled -> toggleDynamicColor(enabled) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = if (Blue500.calculateLuminance() <= 0.5f) Color.White else Color(0xFF1E1E1E),
+                            checkedTrackColor = Blue500,
+                            uncheckedThumbColor = TextSecondary,
+                            uncheckedTrackColor = Grey100,
+                            uncheckedBorderColor = Divider
+                        )
                     )
                 }
 
-                Switch(
-                    checked = isDynamicColorEnabled,
-                    onCheckedChange = { enabled -> toggleDynamicColor(enabled) },
-                    enabled = isDynamicColorSupported,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = if (Blue500.calculateLuminance() <= 0.5f) Color.White else Color(0xFF1E1E1E),
-                        checkedTrackColor = Blue500,
-                        uncheckedThumbColor = TextSecondary,
-                        uncheckedTrackColor = Grey100,
-                        uncheckedBorderColor = Divider
-                    )
-                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider(color = Divider, thickness = 0.5.dp)
+
+                Spacer(modifier = Modifier.height(24.dp))
+            } else {
+                Spacer(modifier = Modifier.height(28.dp))
+
+                HorizontalDivider(color = Divider, thickness = 0.5.dp)
+
+                Spacer(modifier = Modifier.height(24.dp))
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            HorizontalDivider(color = Divider, thickness = 0.5.dp)
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             // Task Style Section (Minimal / Expressive)
             Row(
@@ -566,6 +552,11 @@ fun ThemeScreen(
                                     .apply()
                                 lastPickedHex = hexStr
                                 updateThemeColors(context, currentMode, isSystemDark)
+                                coroutineScope.launch {
+                                    try {
+                                        com.outlandishomar.acta.widget.TaskWidget().updateAll(context)
+                                    } catch (e: Exception) {}
+                                }
                             }
                         },
                         enabled = parsedColor != null,

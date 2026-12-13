@@ -79,9 +79,51 @@ private data class ChangelogRelease(
 
 private val changelogReleases = listOf(
     ChangelogRelease(
-        version = "3.1",
+        version = "3.2",
         dateLabel = "December 2026",
         initiallyExpanded = true,
+        entries = listOf(
+            ChangelogEntry(
+                title = "Dynamic Color",
+                badge = ChangelogBadgeType.NEW,
+                description = "Follow your device wallpaper accent color on Android 12+."
+            ),
+            ChangelogEntry(
+                title = "Year–Month–Day calendar picker",
+                badge = ChangelogBadgeType.NEW,
+                description = "Pick a year, then choose the month and day."
+            ),
+            ChangelogEntry(
+                title = "Updated icons",
+                badge = ChangelogBadgeType.IMPROVED,
+                description = "Refreshed the Tasks tab, What's new?, and About icons."
+            ),
+            ChangelogEntry(
+                title = "Header & profile polish",
+                badge = ChangelogBadgeType.IMPROVED,
+                description = "Cleaner Tasks header, birthday greeting, and Settings profile card."
+            ),
+            ChangelogEntry(
+                title = "Subtask button color",
+                badge = ChangelogBadgeType.IMPROVED,
+                description = "Matches your active accent color when adding tasks."
+            ),
+            ChangelogEntry(
+                title = "Birthday date picker",
+                badge = ChangelogBadgeType.FIXED,
+                description = "Opens on the current year by default."
+            ),
+            ChangelogEntry(
+                title = "Color picker shade slider",
+                badge = ChangelogBadgeType.FIXED,
+                description = "Fixed horizontal dragging on the shade bar."
+            )
+        )
+    ),
+    ChangelogRelease(
+        version = "3.1",
+        dateLabel = "December 2026",
+        initiallyExpanded = false,
         entries = listOf(
             ChangelogEntry(
                 title = "Task Style (Minimal & Expressive)",

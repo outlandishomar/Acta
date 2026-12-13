@@ -79,12 +79,7 @@ class MainActivity : ComponentActivity() {
                 applyThemeMode(context, isSysDarkCompose)
             }
 
-            val currentMode = ThemeState.currentThemeMode
-            val isResolvedDark = when (currentMode) {
-                "DARK" -> true
-                "LIGHT" -> false
-                else -> isSysDark
-            }
+            val isResolvedDark = ThemeState.isThemeDark
 
             WindowCompat.getInsetsController(window, window.decorView)
                 .isAppearanceLightStatusBars = !isResolvedDark

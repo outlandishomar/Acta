@@ -765,7 +765,7 @@ fun AddTaskDialog(
                             Icon(
                                 imageVector = Icons.Filled.Add,
                                 contentDescription = "Add subtask",
-                                tint = sheetPrimaryText,
+                                tint = if (previewSwatch.isDefault) Blue500 else sheetPrimaryText,
                                 modifier = Modifier.size(28.dp)
                             )
                         }
