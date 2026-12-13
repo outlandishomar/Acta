@@ -1,6 +1,9 @@
 package com.outlandishomar.acta.ui.theme
 
 import android.content.Context
+import android.os.Build
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -209,7 +212,16 @@ fun updateThemeColors(context: Context, mode: String, isSystemDark: Boolean) {
         }
     }
 
-    if (!customSecondary.isNullOrBlank()) {
+    val useDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        prefs.getBoolean("dynamic_color_enabled", false)
+    ThemeState.isDynamicColorEnabled = useDynamicColor
+
+    if (useDynamicColor) {
+        val dynamicScheme = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        Blue500 = dynamicScheme.primary
+        Blue100 = dynamicScheme.primaryContainer
+        Blue50  = dynamicScheme.secondaryContainer
+    } else if (!customSecondary.isNullOrBlank()) {
         parseHexColor(customSecondary)?.let { color ->
             Blue500 = color
         }

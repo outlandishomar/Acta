@@ -13,6 +13,9 @@ import android.os.Build
 import android.os.Parcel
 import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.graphics.toArgb
 import com.outlandishomar.acta.MainActivity
 import com.outlandishomar.acta.R
 import com.outlandishomar.acta.data.local.AppDatabase
@@ -144,6 +147,23 @@ object WidgetPaletteResolver {
     }
 
     fun resolve(context: Context): WidgetPalette {
+        val base = resolveBasePalette(context)
+        val prefs = context.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE)
+        val useDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            prefs.getBoolean("dynamic_color_enabled", false)
+        if (!useDynamicColor) return base
+
+        val isPaletteDark = luminance(base.background) <= 0.5f
+        val dynAccent = if (isPaletteDark) {
+            dynamicDarkColorScheme(context).primary.toArgb()
+        } else {
+            dynamicLightColorScheme(context).primary.toArgb()
+        }
+        val onDynAccent = if (luminance(dynAccent) > 0.5f) Color.parseColor("#1E1E1E") else Color.WHITE
+        return base.copy(accent = dynAccent, onAccent = onDynAccent)
+    }
+
+    private fun resolveBasePalette(context: Context): WidgetPalette {
         val prefs = context.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE)
         var mode = prefs.getString("mode", "SYSTEM") ?: "SYSTEM"
         if (mode == "GREY") mode = "DARK"

@@ -2,6 +2,7 @@ package com.outlandishomar.acta.ui.screens
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -300,6 +301,75 @@ fun ThemeScreen(
 
             HorizontalDivider(color = Divider, thickness = 0.5.dp)
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Dynamic Color Section (Android 12+ Material You Accent)
+            val isDynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val isDynamicColorEnabled = ThemeState.isDynamicColorEnabled
+            val toggleDynamicColor: (Boolean) -> Unit = { enabled ->
+                if (isDynamicColorSupported) {
+                    saveDynamicColorEnabled(context, enabled, isSystemDark)
+                    coroutineScope.launch {
+                        try {
+                            com.outlandishomar.acta.widget.TaskWidget().updateAll(context)
+                        } catch (e: Exception) {}
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .then(
+                        if (isDynamicColorSupported) {
+                            Modifier.clickable { toggleDynamicColor(!isDynamicColorEnabled) }
+                        } else {
+                            Modifier.alpha(0.55f)
+                        }
+                    )
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(
+                        text = "Dynamic Color",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (isDynamicColorSupported) {
+                            "Use wallpaper accent color (Android 12+)"
+                        } else {
+                            "Requires Android 12 or higher"
+                        },
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        lineHeight = 18.sp
+                    )
+                }
+
+                Switch(
+                    checked = isDynamicColorEnabled,
+                    onCheckedChange = { enabled -> toggleDynamicColor(enabled) },
+                    enabled = isDynamicColorSupported,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = if (Blue500.calculateLuminance() <= 0.5f) Color.White else Color(0xFF1E1E1E),
+                        checkedTrackColor = Blue500,
+                        uncheckedThumbColor = TextSecondary,
+                        uncheckedTrackColor = Grey100,
+                        uncheckedBorderColor = Divider
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            HorizontalDivider(color = Divider, thickness = 0.5.dp)
+
             Spacer(modifier = Modifier.height(24.dp))
 
             // Task Style Section (Minimal / Expressive)
@@ -456,12 +526,19 @@ fun ThemeScreen(
                         onClick = {
                             parsedColor?.let { color ->
                                 val hexStr = colorToHex(color)
+                                ThemeState.isDynamicColorEnabled = false
                                 themePrefs.edit()
+                                    .putBoolean("dynamic_color_enabled", false)
                                     .putString("custom_secondary", hexStr)
                                     .putString("last_picked_hex", hexStr)
                                     .apply()
                                 lastPickedHex = hexStr
                                 updateThemeColors(context, currentMode, isSystemDark)
+                                coroutineScope.launch {
+                                    try {
+                                        com.outlandishomar.acta.widget.TaskWidget().updateAll(context)
+                                    } catch (e: Exception) {}
+                                }
                             }
                         },
                         enabled = parsedColor != null,
@@ -512,11 +589,18 @@ fun ThemeScreen(
                     onClick = {
                         hexCode = ""
                         activePrimary = null
+                        ThemeState.isDynamicColorEnabled = false
                         themePrefs.edit()
+                            .putBoolean("dynamic_color_enabled", false)
                             .remove("custom_primary")
                             .remove("custom_secondary")
                             .apply()
                         updateThemeColors(context, currentMode, isSystemDark)
+                        coroutineScope.launch {
+                            try {
+                                com.outlandishomar.acta.widget.TaskWidget().updateAll(context)
+                            } catch (e: Exception) {}
+                        }
                     },
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, Divider),

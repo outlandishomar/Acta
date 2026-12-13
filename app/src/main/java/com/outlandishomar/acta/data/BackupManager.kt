@@ -30,6 +30,7 @@ class BackupManager(private val context: Context) {
 
     // SharedPreferences keys included in the backup, by file. Values are String or Boolean.
     private val themeStringKeys = listOf("custom_primary", "custom_secondary", "last_picked_hex", "saved_custom_themes")
+    private val themeBooleanKeys = listOf("dynamic_color_enabled")
     private val appStringKeys = listOf("hide_mode_task_ids", "user_name", "user_birthday", "tasks_style")
     private val appBooleanKeys = listOf("hide_all_tasks", "hide_regular_tasks", "hide_today_tasks", "hide_inbox_tasks")
 
@@ -53,7 +54,7 @@ class BackupManager(private val context: Context) {
             put("settings", JSONObject().apply {
                 put("themeMode", themePrefs.getString("mode", "SYSTEM"))
                 put("firstDayOfWeek", appPrefs.getInt("first_day_of_week", 1))
-                put("themePrefs", prefsToJson(themePrefs, themeStringKeys, emptyList()))
+                put("themePrefs", prefsToJson(themePrefs, themeStringKeys, themeBooleanKeys))
                 put("appPrefs", prefsToJson(appPrefs, appStringKeys, appBooleanKeys))
             })
 
@@ -116,7 +117,7 @@ class BackupManager(private val context: Context) {
             appPrefs.edit().putInt("first_day_of_week", firstDay).apply()
 
             // Version 2+ only; older backups leave these settings untouched
-            settings.optJSONObject("themePrefs")?.let { jsonToPrefs(it, themePrefs, themeStringKeys, emptyList()) }
+            settings.optJSONObject("themePrefs")?.let { jsonToPrefs(it, themePrefs, themeStringKeys, themeBooleanKeys) }
             settings.optJSONObject("appPrefs")?.let { jsonToPrefs(it, appPrefs, appStringKeys, appBooleanKeys) }
         }
 

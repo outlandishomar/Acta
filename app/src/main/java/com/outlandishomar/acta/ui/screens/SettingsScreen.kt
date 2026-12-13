@@ -200,10 +200,16 @@ fun SettingsScreen(
 
                 val currentDayName = AppSettings.firstDayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
 
+                val appearanceSubtext = buildString {
+                    append(themeSubtext)
+                    if (ThemeState.isDynamicColorEnabled) append(" • Dynamic Color")
+                    append(" • ${AppSettings.taskStyle.displayName}")
+                }
+
                 SettingsItem(
                     icon = if (isDark) R.drawable.moonwhite else R.drawable.sundark,
                     title = "Appearance",
-                    subtext = "$themeSubtext • ${AppSettings.taskStyle.displayName}",
+                    subtext = appearanceSubtext,
                     onClick = { onOpenSubPage(SettingsSubPage.THEME) }
                 )
 
